@@ -169,6 +169,8 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 .okr div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:.9rem}.okr div:first-child{border:0}.okr b{text-align:right;overflow-wrap:anywhere}
 #ok p{color:var(--mute);font-size:.92rem;margin-bottom:8px}#ok h4{font:500 .72rem "IBM Plex Mono",monospace;letter-spacing:.1em;margin:16px 0 6px;color:var(--mute)}
 @media (max-width:860px){.plan.rec{position:relative;margin-top:26px}}
+#ord .pays{display:flex;flex-direction:column;gap:10px;margin-top:14px}#ord .pays .btn{margin-top:0;width:100%}
+#ord .yn{font-size:.8rem;color:var(--mute);margin:-6px 0 14px}
 /* pink pill buttons (soft glow) */
 .btn,.btn.lt{background:linear-gradient(100deg,#C40F5D 0%,#E0136F 55%,#F2479A 100%);border:0;color:#fff!important;font-weight:500;box-shadow:0 16px 30px -12px rgba(224,19,111,.6),0 4px 10px -6px rgba(224,19,111,.45);transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
 .btn:hover,.btn.lt:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 20px 36px -12px rgba(224,19,111,.7),0 6px 12px -6px rgba(224,19,111,.5)}
@@ -222,7 +224,7 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 <div class="cw">
 <article class="plan on"><span class="mono" id="ix">01 — 03</span><h3>Starter</h3><div class="pr">$249 <small>one-time</small></div><ul><li>Up to 10 property listings</li><li>Call, text, and email buttons</li><li>Mobile-friendly website design</li><li>Personalized branding and license details</li><li>Domain setup in your name</li><li>One round of changes before launch</li></ul><button class="btn" type="button" data-order="starter">Choose Starter</button></article>
 <article class="plan rec"><span class="rb mono">Recommended</span><span class="mono">02 — 03</span><h3>Standard</h3><div class="pr">$499 <small>one-time</small></div><ul><li>Up to 20 property listings</li><li>Agent biography section</li><li>Testimonials section</li><li>Inquiry form</li><li>Domain setup in your name</li><li>Two rounds of changes before launch</li></ul><button class="btn" type="button" data-order="standard">Choose Standard</button></article>
-<article class="plan"><span class="mono">03 — 03</span><h3>Yearly Care</h3><div class="pr">$999 <small>/ year</small></div><ul><li>Ongoing website updates and content changes</li><li>Domain renewal management</li><li>New pages and redesigns quoted separately</li><li>Existing fair-use terms apply</li></ul><button class="btn" type="button" data-order="yearly">Add Yearly Care</button></article>
+<article class="plan"><span class="mono">03 — 03</span><h3>Yearly Care</h3><div class="pr">$999 <small>/ year</small></div><ul><li>Ongoing website updates and content changes</li><li>Domain renewal management</li><li>New pages and redesigns quoted separately</li><li>Existing fair-use terms apply</li></ul><button class="btn" type="button" data-order="yearly">Choose Yearly Care</button></article>
 </div>
 <p class="nt mono">Prices in USD · Starter and Standard don’t include edits after launch · Confirmed in writing before we start</p>
 </div></section>
@@ -279,8 +281,8 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 <dialog id="ord" aria-labelledby="ot">
 <form id="of" class="ob" novalidate>
 <div class="oh"><h3 id="ot">Order your page</h3><button type="button" class="ox" data-close aria-label="Close">&times;</button></div>
-<label class="f">Package<select name="plan"><option value="starter">Starter — $249</option><option value="standard">Standard — $499</option><option value="none">Yearly Care only — $999/yr</option></select></label>
-<label class="ck"><input type="checkbox" name="yearly"><span>Add Yearly Care — $999 / year<br><small style="color:var(--mute)">First year paid now. It does not renew automatically.</small></span></label>
+<label class="f">Package<select name="plan"><option value="starter">Starter — $249</option><option value="standard">Standard — $499</option><option value="yearly">Yearly Care — $999/yr</option></select></label>
+<p class="yn" id="oyn" hidden>Yearly Care is paid for one year. It does not renew automatically.</p>
 <label class="f">Full name<input name="name" autocomplete="name" maxlength="100"></label>
 <label class="f">Business or brokerage name<input name="business" autocomplete="organization" maxlength="120"></label>
 <label class="f">Email address<input name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" maxlength="254"></label>
@@ -339,17 +341,17 @@ function rs(){const w=h.clientWidth,hh=h.clientHeight;R.setSize(w,hh,false);cam.
 let on=true;new IntersectionObserver(e=>{on=e[0].isIntersecting}).observe(h);
 function d(t){g.rotation.y=t*.0003;g.rotation.x=t*.0002;rg.rotation.z=t*.0004;R.render(sc,cam)}
 if(rmo)d(0);else(function f(t){requestAnimationFrame(f);if(on&&!document.hidden)d(t)})(0)}catch(e){cv.style.display='none'}})();
-/* simple order form: details go to Formspree, payment via PayPal.Me, order stays PENDING until payment is checked in PayPal */
+/* simple order form: details go to Formspree, payment via PayPal payment links (The Interface Co. business account), order stays PENDING until payment is checked in PayPal */
 (function(){
 const d=document.getElementById('ord'),f=document.getElementById('of'),ok=document.getElementById('ok');if(!d||!d.showModal)return;
-const PR={starter:249,standard:499,yearly:999},NM={starter:'Starter Package',standard:'Standard Package',none:'Yearly Care only'},BIZ='theinterfaceco@gmail.com';
-const FS='https://formspree.io/f/xqpbyydz',PP='https://www.paypal.com/paypalme/samkconcon/';
+const PR={starter:249,standard:499,yearly:999},NM={starter:'Starter Package',standard:'Standard Package',yearly:'Yearly Care (1 year)'},BIZ='theinterfaceco@gmail.com';
+const FS='https://formspree.io/f/xqpbyydz',PP={starter:'https://www.paypal.com/ncp/payment/DDUJ6PDADZ2T8',standard:'https://www.paypal.com/ncp/payment/3AAKGF6GSQNHQ',yearly:'https://www.paypal.com/ncp/payment/HJBQAY4DV58ZN'},PN={starter:'Starter Website',standard:'Standard Website',yearly:'Yearly Care'};
 const $=n=>f.elements[n],usd=n=>'$'+n.toLocaleString('en-US');
-const total=()=>($('plan').value==='none'?0:PR[$('plan').value])+($('yearly').checked?PR.yearly:0);
-function sync(){const no=$('plan').value==='none';if(no)$('yearly').checked=true;$('yearly').disabled=no;document.getElementById('otot').textContent=usd(total())}
+const total=()=>PR[$('plan').value];
+function sync(){document.getElementById('oyn').hidden=$('plan').value!=='yearly';document.getElementById('otot').textContent=usd(total())}
 f.addEventListener('change',sync);
 function open(p){ok.hidden=true;f.hidden=false;document.getElementById('oe').textContent='';
- if(p==='yearly'){$('plan').value='none'}else if(p==='starter'||p==='standard')$('plan').value=p;
+ if(p in PR)$('plan').value=p;
  sync();d.showModal();document.body.style.overflow='hidden'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();const l=document.getElementById('links');l&&l.classList.remove('open');open(b.dataset.order)}
  if(e.target.closest('#ord [data-close]'))d.close()});
@@ -366,23 +368,24 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const er
  ['name','business','email','phone'].forEach(k=>$(k).setAttribute('aria-invalid',bad.some(b=>b[0]===k)));
  if(bad.length){er.textContent='Please enter '+bad.map(b=>b[1]).join(', ')+'.';$(bad[0][0]).focus();return}
  if(v('_gotcha'))return;
- const plan=$('plan').value,yr=$('yearly').checked,tot=total(),id=ref(),pkg=NM[plan]+(yr&&plan!=='none'?' + Yearly Care':''),now=new Date();
+ const plan=$('plan').value,tot=total(),id=ref(),pkg=NM[plan],now=new Date();
  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'local';
  busy=true;const sb=document.getElementById('osb');sb.disabled=true;sb.textContent='Sending…';er.textContent='';
  try{const res=await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
    _subject:'NEW ORDER (PAYMENT PENDING) — '+pkg+' — '+usd(tot),order_reference:id,customer_name:v('name'),business_name:v('business'),email:v('email'),phone:ph||'Not provided',
-   package:plan==='none'?'None (Yearly Care only)':NM[plan],add_ons:yr&&plan!=='none'?'Yearly Care ($999/year, first year)':'None',total_due:usd(tot),currency:'USD',
-   payment_status:'PENDING — not paid yet. Check PayPal for a payment with this reference before starting.',order_datetime:now.toISOString()+' (UTC) · '+now.toLocaleString('en-US',{timeZoneName:'short'})+' ('+tz+')'})});
-  if(!res.ok)throw 0;done(id,pkg,tot,now)}
+   package:NM[plan],total_due:usd(tot),currency:'USD',
+   payment_status:'PENDING — not paid yet. Match a PayPal payment (same name/email and amount) before starting.',order_datetime:now.toISOString()+' (UTC) · '+now.toLocaleString('en-US',{timeZoneName:'short'})+' ('+tz+')'})});
+  if(!res.ok)throw 0;done(id,pkg,tot,now,plan)}
  catch(x){er.textContent='We couldn’t send your order. Please check your connection and try again, or email '+BIZ+'.'}
  finally{busy=false;sb.disabled=false;sb.textContent='Continue to payment'}});
-function done(id,pkg,tot,now){f.hidden=true;ok.hidden=false;ok.replaceChildren();
+function done(id,pkg,tot,now,plan){f.hidden=true;ok.hidden=false;ok.replaceChildren();
  const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
  const h=el('div',null,'oh');h.append(el('h3','Thank you for choosing The Interface Co.!'));const x=el('button','×','ox');x.type='button';x.dataset.close='';x.setAttribute('aria-label','Close');h.append(x);ok.append(h);
  ok.append(el('p','Your order has been received. Please complete your payment with PayPal to get started. Your order stays pending until we confirm the payment.'));
  const rows=el('div',null,'okr');[['Order reference',id],['Package',pkg],['Amount due',usd(tot)+' USD'],['Order date',now.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})],['Payment','Pending'],['Business email',BIZ]].forEach(([k,v])=>{const r=el('div');r.append(el('span',k),el('b',v));rows.append(r)});ok.append(rows);
- const pay=el('a','Pay '+usd(tot)+' with PayPal','btn');pay.href=PP+tot+'USD';pay.target='_blank';pay.rel='noopener';ok.append(pay);
- ok.append(el('p','In PayPal, add your order reference '+id+' in the note so we can match your payment.'));
+ const items=[plan],pw=el('div',null,'pays');
+ items.forEach(k=>{const a=el('a','Pay '+usd(PR[k])+' · '+PN[k],'btn');a.href=PP[k];a.target='_blank';a.rel='noopener';pw.append(a)});ok.append(pw);
+ ok.append(el('p','Pay with the same name and email you used here so we can match your payment. If PayPal lets you add a note, include your order reference '+id+'.'));
  ok.append(el('h4',"WHAT'S NEXT?"));ok.append(el('p','Please send your business photos, logo, property photos, and any website inspiration you may have to '+BIZ+'.'));
  ok.append(el('p','Include your name and order reference number so our team can easily identify your project.'));
  const m=el('a','Send Your Business Materials','btn ln');m.href='mailto:'+BIZ+'?subject='+encodeURIComponent('Website Project Materials — '+id);ok.append(m);
