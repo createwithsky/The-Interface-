@@ -306,7 +306,7 @@ html:has(#ord[open]){overflow:hidden}
 <div class="cw">
 <article class="plan on"><span class="mono" id="ix">01 — 03</span><h3>Starter</h3><div class="pr">$249 <small>one-time</small></div><ul><li>Up to 10 property listings</li><li>Call, text, and email buttons</li><li>Mobile-friendly website design</li><li>Personalized branding and license details</li><li>Domain setup in your name</li><li>One round of changes before launch</li></ul><button class="btn" type="button" data-order="starter">Order Starter</button></article>
 <article class="plan rec"><span class="rb mono">Recommended</span><span class="mono">02 — 03</span><h3>Standard</h3><div class="pr">$499 <small>one-time</small></div><ul><li>Up to 20 property listings</li><li>Agent biography section</li><li>Testimonials section</li><li>Inquiry form</li><li>Domain setup in your name</li><li>Two rounds of changes before launch</li></ul><button class="btn" type="button" data-order="standard">Order Standard</button></article>
-<article class="plan"><span class="mono">03 — 03</span><h3>Yearly Care</h3><div class="pr">$999 <small>/ year</small></div><ul><li>Ongoing website updates and content changes</li><li>Domain renewal management</li><li>New pages and redesigns quoted separately</li><li>Existing fair-use terms apply</li></ul><button class="btn" type="button" data-order="yearly">Order Yearly Care</button></article>
+<article class="plan"><span class="mono">03 — 03</span><h3>Yearly Care</h3><div class="pr">$999 <small>/ year</small></div><ul><li>Up to 2 website updates per month</li><li>Domain renewal management</li><li>New pages and redesigns quoted separately</li><li>Does not renew automatically</li></ul><button class="btn" type="button" data-order="yearly">Order Yearly Care</button></article>
 </div>
 <p class="nt mono">Prices in USD · Starter and Standard don’t include edits after launch · Confirmed in writing before we start</p>
 </div></section>
@@ -347,7 +347,8 @@ html:has(#ord[open]){overflow:hidden}
 <h2>Questions</h2>
 <details><summary>What do I need to send you?</summary><p>Your logo, photos, listing details, a short bio, your brokerage and license information, and any testimonials you have permission to share.</p></details>
 <details><summary>Who owns the domain?</summary><p>You do. We register and connect it in your name, so it stays yours if we ever part ways.</p></details>
-<details><summary>Are edits included?</summary><p>Starter and Standard include changes before launch. After launch, edits come with the Yearly Care plan, or can be quoted one at a time.</p></details>
+<details><summary>Are edits included?</summary><p>Starter and Standard include changes before launch. After launch, edits come with the Yearly Care plan, up to 2 updates per month, or can be quoted one at a time.</p></details>
+<details><summary>Do you offer refunds?</summary><p>No. All payments are final, so please ask us any questions before you order. See our <a href="/terms">terms</a>.</p></details>
 <details><summary>Do you run ads or set up tracking?</summary><p>Not right now. Our packages focus on building the page itself.</p></details>
 <details><summary>What about brokerage and MLS rules?</summary><p>We include the brokerage, license, and Equal Housing details you give us. You remain responsible for any approvals your brokerage or MLS requires, so check with them before launch.</p></details>
 </div></section>
@@ -514,6 +515,7 @@ function done(o){
    const pw=el('div',null,'pays'),a=el('a',o.went?'Open PayPal Again':'Pay '+usd(PR[plan])+' with PayPal',o.went?'btn ln':'btn');a.href=PP[plan];a.target='_blank';a.rel='noopener';a.onclick=()=>{o.went=true;keep(o);setTimeout(()=>{if(d.open&&!ok.hidden)show(1)},600)};pw.append(a);
    if(o.went){const nw=el('button','Start a New Order','again');nw.type='button';nw.onclick=()=>{turn++;keep(null);open(plan)};pw.append(nw)}ok.append(pw);if(o.went)watch();
    ok.append(points([[CLOCK,o.went?'Already paid and still waiting? Email '+BIZ+' with your order reference.':'You can send your photos after PayPal confirms your payment.'],...(o.went?[]:[[MAN,'Pay with the same name and email you used here, so we can match it.']])]));
+   if(!o.went){const n=el('p','Payments are final and non-refundable. ','pv'),l=el('a','Read our terms');l.href='/terms';l.target='_blank';n.append(l);ok.append(n)}
   }else{
    ok.append(el('p','Your payment is confirmed. Thank you! Now email us what you have. If anything is missing, we’ll ask you.'));
    ok.append(points([[LOGO,'Your logo'],[CAM,'Your photo and property photos'],[HOME,'Your listings, brokerage and license details'],[PEN,'A short bio'],[HEART,'Websites you like']]));
