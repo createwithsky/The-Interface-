@@ -394,7 +394,7 @@ if(rmo)d(0);else(function f(t){requestAnimationFrame(f);if(on&&!document.hidden)
 (function(){
 const d=document.getElementById('ord'),f=document.getElementById('of'),ok=document.getElementById('ok');if(!d||!d.showModal)return;
 const PR={starter:249,standard:499,yearly:999},NM={starter:'Starter Package',standard:'Standard Package',yearly:'Yearly Care (1 year)'},BIZ='theinterfaceco@gmail.com';
-const FS='https://formspree.io/f/xqpbyydz',PP={starter:'https://www.paypal.com/ncp/payment/DDUJ6PDADZ2T8',standard:'https://www.paypal.com/ncp/payment/3AAKGF6GSQNHQ',yearly:'https://www.paypal.com/ncp/payment/HJBQAY4DV58ZN'},PN={starter:'Starter Website',standard:'Standard Website',yearly:'Yearly Care'};
+const FS='https://formspree.io/f/xqpbyydz',APP='https://interface-dashboard.theinterface.workers.dev/api/order',PP={starter:'https://www.paypal.com/ncp/payment/DDUJ6PDADZ2T8',standard:'https://www.paypal.com/ncp/payment/3AAKGF6GSQNHQ',yearly:'https://www.paypal.com/ncp/payment/HJBQAY4DV58ZN'},PN={starter:'Starter Website',standard:'Standard Website',yearly:'Yearly Care'};
 const $=n=>f.elements[n],usd=n=>'$'+n.toLocaleString('en-US');
 const total=()=>PR[$('plan').value],label=()=>'Continue to Payment · '+usd(total());
 const UN={starter:'one-time',standard:'one-time',yearly:'for one year'},pick=o=>{document.getElementById('pk').hidden=!o;const c=document.getElementById('sc');c.setAttribute('aria-expanded',o);c.textContent=o?'Close':'Change'};
@@ -427,12 +427,14 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const er
  const plan=$('plan').value,tot=total(),id=ref(),pkg=NM[plan],now=new Date();
  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'local';
  busy=true;const sb=document.getElementById('osb');sb.disabled=true;sb.textContent='Sending…';er.textContent='';
- try{const res=await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+ /* the dashboard app gets the order too, for an alert at once; Formspree's email is the copy. One of the two is enough. */
+ const app=fetch(APP,{method:'POST',keepalive:true,signal:AbortSignal.timeout?.(8000),body:JSON.stringify({ref:id,name:v('name'),business:v('business'),email:v('email'),phone:ph,price:tot})}).then(r=>r.ok,()=>false);
+ try{const mail=await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
    /* plain wording on purpose: Formspree's spam filter held the older version. The dashboard app reads "NEW ORDER", the price and these field names. */
    _subject:'NEW ORDER: '+pkg+' '+usd(tot)+' from '+v('name'),message:v('name')+' from '+v('business')+' ordered the '+pkg+' on the Interface website.',
    customer_name:v('name'),business_name:v('business'),email:v('email'),phone:ph||'Not provided',package:pkg,total_due:usd(tot),order_reference:id,
-   status:'New order, waiting for photos and details',ordered_on:now.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})+' ('+tz+')'})});
-  if(!res.ok)throw 0;done(id,pkg,tot,now,plan)}
+   status:'New order, waiting for photos and details',ordered_on:now.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})+' ('+tz+')'})}).then(r=>r.ok,()=>false);
+  if(!mail&&!await app)throw 0;done(id,pkg,tot,now,plan)}
  catch(x){er.textContent='We couldn’t send your order. Please check your connection and try again, or email '+BIZ+'.'}
  finally{busy=false;sb.disabled=false;sb.textContent=label()}});
 function done(id,pkg,tot,now,plan){
