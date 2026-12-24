@@ -216,6 +216,7 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 .ox{position:absolute;left:16px;top:12px;width:44px;height:44px;padding:0;display:grid;place-items:center;background:var(--pn2);box-shadow:0 4px 16px rgba(5,10,30,.12)}.ox svg{width:22px;height:22px;margin-left:-2px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .pk,.fd{border:0;padding:0;margin:0;min-width:0}
 .sel{display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}.sel b{display:block;font:600 1.15rem/1.3 Montserrat,sans-serif;color:var(--navy)}.sel small{font-size:.88rem;color:var(--mute)}
+#ord .again{min-height:40px;border:0;background:none;color:var(--blue);font:600 .9rem Inter,sans-serif;cursor:pointer}
 #sc{min-height:44px;padding:0 0 0 16px;border:0;background:none;color:var(--blue);font:600 .95rem Inter,sans-serif;cursor:pointer}
 .pk{margin:-12px 0 12px}.pk label{position:relative;display:flex;align-items:baseline;gap:8px;min-height:48px;padding:12px 34px 12px 0;border-bottom:1px solid var(--line);cursor:pointer}.pk input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .pk span{flex:1;font-weight:500}.pk b{font-weight:600}.pk small{font-size:.8rem;color:var(--mute);min-width:6.4em}
@@ -411,10 +412,13 @@ f.addEventListener('change',e=>{sync();if(e.target.name==='plan'){pick(false);do
 function open(p){ok.hidden=true;f.hidden=false;document.getElementById('oe').textContent='';
  if(p in PR)$('plan').value=p;pick(false);
  sync();d.showModal();document.body.style.overflow='hidden'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();const l=document.getElementById('links');l&&l.classList.remove('open');open(b.dataset.order)}
+/* an order that went on to PayPal is remembered in this tab, so a reload or a closed window doesn't lose it */
+const keep=o=>{try{o?sessionStorage.setItem('order',JSON.stringify(o)):sessionStorage.removeItem('order')}catch(e){}},kept=()=>{try{return JSON.parse(sessionStorage.getItem('order'))}catch(e){return null}};
+function resume(o){o.shut=false;keep(o);f.hidden=true;ok.hidden=false;d.showModal();document.body.style.overflow='hidden';done(o)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();const l=document.getElementById('links');l&&l.classList.remove('open');const o=kept();o?resume(o):open(b.dataset.order)}
  if(e.target.closest('#ord [data-close]'))d.close()});
 d.addEventListener('click',e=>{if(e.target===d)d.close()});
-d.addEventListener('close',()=>{document.body.style.overflow=''});
+d.addEventListener('close',()=>{document.body.style.overflow='';const o=kept();if(o)keep({...o,shut:true})});
 /* people type emails and numbers their own way, so clean them up instead of refusing them */
 const TIDY={email:s=>(/<([^>]+)>/.exec(s)?.[1]||s).replace(/^mailto:/i,'').replace(/\s+/g,'').replace(/,(?=[a-z]{2,}$)/i,'.').replace(/[.,;]+$/,''),
  phone:s=>{const g=s.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return /^[+\d\s().-]+$/.test(s)&&g.length===10&&/^[2-9]/.test(g)&&(s[0]!=='+'||s.startsWith('+1'))?'('+g.slice(0,3)+') '+g.slice(3,6)+'-'+g.slice(6):s}};
@@ -441,32 +445,41 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const er
    _subject:'NEW ORDER: '+pkg+' '+usd(tot)+' from '+v('name'),message:v('name')+' from '+v('business')+' ordered the '+pkg+' on the Interface website.',
    customer_name:v('name'),business_name:v('business'),email:v('email'),phone:ph||'Not provided',package:pkg,total_due:usd(tot),order_reference:id,
    status:'New order, waiting for photos and details',ordered_on:now.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})+' ('+tz+')'})}).then(r=>r.ok,()=>false);
-  if(!mail&&!await app)throw 0;done(id,pkg,tot,now,plan)}
+  if(!mail&&!await app)throw 0;done({id,pkg,tot,plan,who:v('name')})}
  catch(x){er.textContent='We couldn’t send your order. Please check your connection and try again, or email '+BIZ+'.'}
  finally{busy=false;sb.disabled=false;sb.textContent=label()}});
-function done(id,pkg,tot,now,plan){
- const who=f.elements.name.value.trim(),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+let turn=0;
+function done(o){
+ const {id,pkg,tot,plan,who}=o,el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
  const points=l=>{const u=el('ul',null,'pts');l.forEach(([i,t])=>{const li=el('li');li.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+i+'"/></svg>';li.append(el('span',t));u.append(li)});return u};
  const CLOCK='M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 8v4l2.5 2',MAN='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4.5 20a7.5 7.5 0 0 1 15 0',CAM='M4 7h3l1.5-2h7L17 7h3v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6',LOGO='M12 4l8 4.5v7L12 20l-8-4.5v-7zM4 8.5l8 4.5 8-4.5M12 13v7',PEN='M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',HOME='M4 11l8-7 8 7M6 10v10h12V10',HEART='M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.5 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z';
- /* one screen per step: 1 = pay, 2 = send photos. The payment tick means they went on to PayPal; the dashboard says who really paid. */
+ /* one screen per step: 1 = pay, 2 = send photos. The photo step opens only when the dashboard app says PayPal confirmed the payment. */
+ const paid=()=>fetch(APP+'?ref='+id,{cache:'no-store',signal:AbortSignal.timeout?.(8000)}).then(r=>r.json()).then(r=>r.paid===true,()=>false);
+ const watch=()=>{const me=++turn,from=Date.now();let next,asking=false;
+  const ask=async()=>{clearTimeout(next);if(me!==turn||!d.open)return document.removeEventListener('visibilitychange',ask);
+   if(!document.hidden&&!asking){asking=true;const yes=await paid();asking=false;if(me!==turn||!d.open)return;if(yes){turn++;document.removeEventListener('visibilitychange',ask);return show(2)}}
+   clearTimeout(next);next=setTimeout(ask,Date.now()-from<6e5?5e3:2e4)};
+  document.addEventListener('visibilitychange',ask);ask()};
  const show=n=>{ok.replaceChildren();
   const h=el('div',null,'oh'),x=f.querySelector('.ox').cloneNode(true),t=el('h3',n===1?'Pay for Your Page':'Send Your Photos');
-  if(n===2){x.removeAttribute('data-close');x.onclick=()=>show(1)}t.tabIndex=-1;h.append(x,t);
+  t.tabIndex=-1;h.append(x,t);
   const pg=document.getElementById('prog').cloneNode(true);pg.removeAttribute('id');[...pg.children].forEach((li,i)=>{li.classList.toggle('done',i<n);i===n?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current');if(i<n)li.firstElementChild.textContent='✓'});ok.append(h,pg);
   if(n===1){
-   ok.append(el('p','Thank you for choosing The Interface Co.! We’ve received your order. The next step is to pay with PayPal.'));
-   const rows=el('div',null,'okr');[['Order reference',id],['Package',pkg],['Amount due',usd(tot)+' USD'],['Payment','Pending']].forEach(([k,v])=>{const r=el('div');r.append(el('span',k),el('b',v));rows.append(r)});ok.append(rows);
-   const pw=el('div',null,'pays'),a=el('a','Pay '+usd(PR[plan])+' with PayPal','btn');a.href=PP[plan];a.target='_blank';a.rel='noopener';a.onclick=()=>setTimeout(()=>show(2),600);pw.append(a);ok.append(pw);
-   ok.append(points([[CLOCK,'Your order stays pending until we confirm the payment.'],[MAN,'Pay with the same name and email you used here, so we can match it. If PayPal lets you add a note, include '+id+'.']]));
+   ok.append(el('p',o.went?'Please finish paying in the PayPal tab. The next step opens here by itself when PayPal confirms your payment. This can take a few minutes.':'Thank you for choosing The Interface Co.! We’ve received your order. The next step is to pay with PayPal.'));
+   const rows=el('div',null,'okr');[['Order reference',id],['Package',pkg],['Amount due',usd(tot)+' USD'],['Payment',o.went?'Waiting for PayPal':'Pending']].forEach(([k,v])=>{const r=el('div');r.append(el('span',k),el('b',v));rows.append(r)});ok.append(rows);
+   const pw=el('div',null,'pays'),a=el('a',o.went?'Open PayPal Again':'Pay '+usd(PR[plan])+' with PayPal',o.went?'btn ln':'btn');a.href=PP[plan];a.target='_blank';a.rel='noopener';a.onclick=()=>{o.went=true;keep(o);setTimeout(()=>{if(d.open&&!ok.hidden)show(1)},600)};pw.append(a);
+   if(o.went){const nw=el('button','Start a New Order','again');nw.type='button';nw.onclick=()=>{turn++;keep(null);open(plan)};pw.append(nw)}ok.append(pw);if(o.went)watch();
+   ok.append(points([[CLOCK,o.went?'Already paid and still waiting? Email '+BIZ+' with your order reference.':'You can send your photos after PayPal confirms your payment.'],...(o.went?[]:[[MAN,'Pay with the same name and email you used here, so we can match it. If PayPal lets you add a note, include '+id+'.']])]));
   }else{
-   ok.append(el('p','Once you’ve paid, email us what you have. If anything is missing, we’ll ask you.'));
+   ok.append(el('p','Your payment is confirmed. Thank you! Now email us what you have. If anything is missing, we’ll ask you.'));
    ok.append(points([[LOGO,'Your logo'],[CAM,'Your photo and property photos'],[HOME,'Your listings, brokerage and license details'],[PEN,'A short bio'],[HEART,'Websites you like']]));
    const m=el('a','Email Your Photos','btn');m.href='mailto:'+BIZ+'?subject='+encodeURIComponent('Website Project Materials — '+id)+'&body='+encodeURIComponent('Hi! Here are the materials for my page.\n\nName: '+who+'\nOrder reference: '+id+'\n\n');
-   const pw=el('div',null,'pays'),hm=el('button','Back to the Website','btn ln');hm.type='button';hm.onclick=()=>{d.close();scrollTo({top:0})};pw.append(m,hm);ok.append(pw);
+   const pw=el('div',null,'pays'),hm=el('button','Back to the Website','btn ln');hm.type='button';hm.onclick=()=>{keep(null);d.close();scrollTo({top:0})};pw.append(m,hm);ok.append(pw);
    ok.append(el('p','Send to '+BIZ,'pv'));
   }
   d.scrollTop=0;t.focus()};
  f.hidden=true;ok.hidden=false;show(1);f.reset();sync()}
+{const o=kept();if(o&&!o.shut&&o.plan in PP)resume(o)}
 })();
 /* subtle 3D tilt + glare on cards, mouse only */
 (function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
