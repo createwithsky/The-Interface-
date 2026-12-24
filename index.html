@@ -165,11 +165,12 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 .plan button.btn{font-family:Inter,sans-serif}
 #ord{border:0;padding:0;margin:auto;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);border-radius:18px;background:var(--pn2);color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.5)}
 #ord::backdrop{background:rgba(5,10,30,.7)}
-/* the box glides up while the website dims behind it, and leaves the same way */
-#ord[open]{animation:ordin .65s cubic-bezier(.3,.75,.3,1)}#ord[open]::backdrop{animation:dim .55s ease-out}
-#ord.out{animation:ordout .24s ease-in forwards}#ord.out::backdrop{animation:dim .24s ease-in reverse forwards}
+/* the box grows out of the button that was pressed while the website dims, and shrinks back into it */
+#ord[open]{animation:ordin .8s cubic-bezier(.45,.05,.15,1)}#ord[open]::backdrop{animation:dim .7s ease-in-out}
+#ord.in #of>:not(.oh){animation:dim .45s ease-out .3s backwards}
+#ord.out{animation:ordout .36s cubic-bezier(.5,0,.8,.4) forwards}#ord.out::backdrop{animation:dimout .36s ease-in forwards}
 #ok>:not(.oh):not(.prog){animation:stepin .4s ease-out}
-@keyframes ordin{from{transform:translateY(56px) scale(.95);opacity:0}}@keyframes ordout{to{transform:translateY(40px) scale(.97);opacity:0}}@keyframes dim{from{opacity:0}}@keyframes stepin{from{transform:translateX(18px);opacity:0}}
+@keyframes ordin{from{transform:translate(var(--ox,0px),var(--oy,56px)) scale(.25);opacity:0}35%{opacity:1}}@keyframes ordout{to{transform:translate(var(--ox,0px),var(--oy,40px)) scale(.25);opacity:0}}@keyframes dimout{to{opacity:0}}@keyframes dim{from{opacity:0}}@keyframes stepin{from{transform:translateX(18px);opacity:0}}
 #ord [hidden]{display:none!important}
 .ob{padding:24px}
 .oh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.oh h3{margin:0;font-size:1.3rem}
@@ -271,7 +272,8 @@ html:has(#ord[open]){overflow:hidden}
 @media (min-width:601px){#ord #pk[hidden]{display:block!important}#sc{display:none}}
 @media (min-width:601px) and (max-height:735px){.sel{display:none}.pk{margin-top:0}.pk label{min-height:42px;padding-top:9px;padding-bottom:9px}.pk label:has(:checked)::after{top:11px}}
 @media (min-width:601px) and (max-height:600px){#ord .yn{font-size:.72rem;margin:-4px 0 4px}.pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.pk label:has(:checked)::after{top:8px}#ord .oh{min-height:60px;margin-bottom:0}}
-@media (prefers-reduced-motion:reduce){#ord,#ord::backdrop,#ok>*{animation:none!important}}
+/* with motion turned off on the device, the box only fades */
+@media (prefers-reduced-motion:reduce){#ord[open]{animation:dim .7s ease-in-out}#ord.out{animation:dimout .3s ease-in forwards}#ord.in #of>:not(.oh),#ok>:not(.oh):not(.prog){animation:none}}
 </style>
 </head>
 <body>
@@ -447,15 +449,18 @@ pick=o=>{const k=document.getElementById('pk'),c=document.getElementById('sc'),t
 document.getElementById('sc').onclick=()=>pick(document.getElementById('pk').hidden);
 function sync(){const k=$('plan').value;document.getElementById('sn').textContent=PN[k];document.getElementById('sp').textContent=usd(PR[k])+' '+UN[k];document.getElementById('oyn').hidden=$('plan').value!=='yearly';document.getElementById('osb').textContent=label()}
 f.addEventListener('change',e=>{sync();if(e.target.name==='plan'){pick(false);document.getElementById('sc').focus()}});
-function open(p){ok.hidden=true;f.hidden=false;document.getElementById('oe').textContent='';
+/* where the pressed button sits, measured from the middle of the screen, so the box can grow from there */
+let ing;function rise(b){const q=b&&b.getBoundingClientRect(),at=q&&q.width;d.style.setProperty('--ox',at?q.left+q.width/2-innerWidth/2+'px':'0px');d.style.setProperty('--oy',at?q.top+q.height/2-innerHeight/2+'px':'56px');
+ clearTimeout(ing);d.classList.add('in');ing=setTimeout(()=>d.classList.remove('in'),900);if(!d.open)d.showModal();document.body.style.overflow='hidden'}
+function open(p,b){ok.hidden=true;f.hidden=false;document.getElementById('oe').textContent='';
  if(p in PR)$('plan').value=p;pick(false);
- sync();if(!d.open)d.showModal();document.body.style.overflow='hidden';fit()}
+ sync();rise(b);fit()}
 /* an order that went on to PayPal is remembered in this tab, so a reload or a closed box doesn't lose it */
 const keep=o=>{try{o?sessionStorage.setItem('order',JSON.stringify(o)):sessionStorage.removeItem('order')}catch(e){}},kept=()=>{try{return JSON.parse(sessionStorage.getItem('order'))}catch(e){return null}};
-function resume(o){o.shut=false;keep(o);f.hidden=true;ok.hidden=false;d.showModal();document.body.style.overflow='hidden';done(o)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();const l=document.getElementById('links');l&&l.classList.remove('open');const o=kept();o?resume(o):open(b.dataset.order)}
+function resume(o,b){o.shut=false;keep(o);f.hidden=true;ok.hidden=false;rise(b);done(o)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();const l=document.getElementById('links');l&&l.classList.remove('open');const o=kept();o?resume(o,b):open(b.dataset.order,b)}
  if(e.target.closest('#ord [data-close]'))shut()});
-function shut(){if(rmo)return d.close();if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.close(),230)}
+function shut(){if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.close(),rmo?290:350)}
 d.addEventListener('click',e=>{if(e.target===d)shut()});
 /* phones like to drag the page behind a box, so a finger moves nothing here unless the keyboard is up */
 let full=false;const board=()=>window.visualViewport&&visualViewport.height<innerHeight-90;
