@@ -165,6 +165,11 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 .plan button.btn{font-family:Inter,sans-serif}
 #ord{border:0;padding:0;margin:auto;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);border-radius:18px;background:var(--pn2);color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.5)}
 #ord::backdrop{background:rgba(5,10,30,.7)}
+/* the box glides up while the website dims behind it, and leaves the same way */
+#ord[open]{animation:ordin .65s cubic-bezier(.3,.75,.3,1)}#ord[open]::backdrop{animation:dim .55s ease-out}
+#ord.out{animation:ordout .24s ease-in forwards}#ord.out::backdrop{animation:dim .24s ease-in reverse forwards}
+#ok>:not(.oh):not(.prog){animation:stepin .4s ease-out}
+@keyframes ordin{from{transform:translateY(56px) scale(.95);opacity:0}}@keyframes ordout{to{transform:translateY(40px) scale(.97);opacity:0}}@keyframes dim{from{opacity:0}}@keyframes stepin{from{transform:translateX(18px);opacity:0}}
 #ord [hidden]{display:none!important}
 .ob{padding:24px}
 .oh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.oh h3{margin:0;font-size:1.3rem}
@@ -228,7 +233,7 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 #ok .pts{margin:22px 0 20px;font-size:.92rem;color:var(--mute)}
 /* phones: a box over the website, never a full page, with everything in view */
 @media (max-width:600px){
-#ord{width:calc(100% - 28px);max-width:440px;max-height:calc(100dvh - 40px);border-radius:26px;animation:ordin .28s cubic-bezier(.2,.8,.2,1)}@keyframes ordin{from{transform:translateY(24px) scale(.97);opacity:0}}
+#ord{width:calc(100% - 28px);max-width:440px;max-height:calc(100dvh - 40px);border-radius:26px}
 #ord .ob{padding:0 18px 16px}
 .oh{margin:0 -18px 4px;min-height:58px}.oh h3{font-size:1.05rem}.ox{left:10px;top:8px;width:42px;height:42px}
 .prog{margin-bottom:8px}.prog b{width:26px;height:26px}.prog li+li::before{top:12px}
@@ -266,7 +271,7 @@ html:has(#ord[open]){overflow:hidden}
 @media (min-width:601px){#ord #pk[hidden]{display:block!important}#sc{display:none}}
 @media (min-width:601px) and (max-height:735px){.sel{display:none}.pk{margin-top:0}.pk label{min-height:42px;padding-top:9px;padding-bottom:9px}.pk label:has(:checked)::after{top:11px}}
 @media (min-width:601px) and (max-height:600px){#ord .yn{font-size:.72rem;margin:-4px 0 4px}.pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.pk label:has(:checked)::after{top:8px}#ord .oh{min-height:60px;margin-bottom:0}}
-@media (prefers-reduced-motion:reduce){#ord{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#ord,#ord::backdrop,#ok>*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -444,17 +449,18 @@ f.addEventListener('change',e=>{sync();if(e.target.name==='plan'){pick(false);do
 function open(p){ok.hidden=true;f.hidden=false;document.getElementById('oe').textContent='';
  if(p in PR)$('plan').value=p;pick(false);
  sync();if(!d.open)d.showModal();document.body.style.overflow='hidden';fit()}
-/* an order that went on to PayPal is remembered in this tab, so a reload or a closed window doesn't lose it */
+/* an order that went on to PayPal is remembered in this tab, so a reload or a closed box doesn't lose it */
 const keep=o=>{try{o?sessionStorage.setItem('order',JSON.stringify(o)):sessionStorage.removeItem('order')}catch(e){}},kept=()=>{try{return JSON.parse(sessionStorage.getItem('order'))}catch(e){return null}};
 function resume(o){o.shut=false;keep(o);f.hidden=true;ok.hidden=false;d.showModal();document.body.style.overflow='hidden';done(o)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();const l=document.getElementById('links');l&&l.classList.remove('open');const o=kept();o?resume(o):open(b.dataset.order)}
- if(e.target.closest('#ord [data-close]'))d.close()});
-d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ if(e.target.closest('#ord [data-close]'))shut()});
+function shut(){if(rmo)return d.close();if(d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>d.close(),230)}
+d.addEventListener('click',e=>{if(e.target===d)shut()});
 /* phones like to drag the page behind a box, so a finger moves nothing here unless the keyboard is up */
 let full=false;const board=()=>window.visualViewport&&visualViewport.height<innerHeight-90;
 d.addEventListener('touchmove',e=>{if(full&&!board()&&e.touches.length===1&&e.cancelable)e.preventDefault()},{passive:false});
 addEventListener('resize',()=>{if(d.open&&!board())fit()});document.fonts&&document.fonts.ready.then(()=>{if(d.open)fit()});
-d.addEventListener('close',()=>{document.body.style.overflow='';const o=kept();if(o)keep({...o,shut:true})});
+d.addEventListener('close',()=>{d.classList.remove('out');document.body.style.overflow='';const o=kept();if(o)keep({...o,shut:true})});
 /* people type emails and numbers their own way, so clean them up instead of refusing them */
 const TIDY={email:s=>(/<([^>]+)>/.exec(s)?.[1]||s).replace(/^mailto:/i,'').replace(/\s+/g,'').replace(/,(?=[a-z]{2,}$)/i,'.').replace(/[.,;]+$/,''),
  phone:s=>{const g=s.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return /^[+\d\s().-]+$/.test(s)&&g.length===10&&/^[2-9]/.test(g)&&(s[0]!=='+'||s.startsWith('+1'))?'('+g.slice(0,3)+') '+g.slice(3,6)+'-'+g.slice(6):s}};
@@ -512,7 +518,7 @@ function done(o){
    ok.append(el('p','Your payment is confirmed. Thank you! Now email us what you have. If anything is missing, we’ll ask you.'));
    ok.append(points([[LOGO,'Your logo'],[CAM,'Your photo and property photos'],[HOME,'Your listings, brokerage and license details'],[PEN,'A short bio'],[HEART,'Websites you like']]));
    const m=el('a','Email Your Photos','btn');m.href='mailto:'+BIZ+'?subject='+encodeURIComponent('Website Project Materials — '+id)+'&body='+encodeURIComponent('Hi! Here are the materials for my page.\n\nName: '+who+'\nOrder reference: '+id+'\n\n');
-   const pw=el('div',null,'pays'),hm=el('button','Back to the Website','btn ln');hm.type='button';hm.onclick=()=>{keep(null);d.close();scrollTo({top:0})};pw.append(m,hm);ok.append(pw);
+   const pw=el('div',null,'pays'),hm=el('button','Back to the Website','btn ln');hm.type='button';hm.onclick=()=>{keep(null);shut();scrollTo({top:0})};pw.append(m,hm);ok.append(pw);
    ok.append(el('p','Send to '+BIZ,'pv'));
   }
   fit();d.scrollTop=0;t.focus({preventScroll:true})};
