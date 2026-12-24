@@ -234,6 +234,9 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 @media (max-width:600px) and (max-height:720px){.prog{margin-bottom:10px}.prog b{width:26px;height:26px}.prog li+li::before{top:12px}.sel{padding:6px 0;margin-bottom:10px}.pk{margin-top:-10px}#ord .f{margin-bottom:8px}#ord .f input{min-height:44px;padding:8px 14px;margin-top:3px}#ord .pv{font-size:.72rem;margin-top:6px}#ord .btn{min-height:50px}}
 #ok .pts{margin:22px 0 20px;font-size:.92rem;color:var(--mute)}#ok .pts span{min-width:0;overflow-wrap:anywhere}
 @media (max-width:600px) and (max-height:620px){#ok .pts{gap:9px;margin:14px 0}.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.prog{margin-bottom:4px}#ord .f input{min-height:42px}#ord .go{padding-top:8px}}
+/* short laptop windows: everything fits without scrolling */
+@media (min-width:601px) and (max-height:800px){#ord{width:min(560px,calc(100% - 32px))}.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#ord .ob{padding-bottom:20px}.prog{margin-bottom:12px}#ok .pts{gap:9px;margin:14px 0}}
+@media (min-width:601px) and (max-height:600px){#ord .btn{min-height:48px}.prog{margin-bottom:6px}#ord .f{margin-bottom:8px}#ord .f input{min-height:44px;padding:8px 14px}#ok>*{margin-top:8px!important;margin-bottom:8px!important;line-height:1.4}#ok>.oh,#ok>.prog{margin-top:0!important}#ok .okr>*{padding-top:6px!important;padding-bottom:6px!important}#ok .pts{gap:6px}#ord .ob{padding-bottom:12px}}
 @media (prefers-reduced-motion:reduce){#ord{animation:none!important}}
 </style>
 </head>
