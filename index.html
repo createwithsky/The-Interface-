@@ -428,9 +428,10 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const er
  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'local';
  busy=true;const sb=document.getElementById('osb');sb.disabled=true;sb.textContent='Sending…';er.textContent='';
  try{const res=await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
-   _subject:'NEW ORDER (PAYMENT PENDING) — '+pkg+' — '+usd(tot),order_reference:id,customer_name:v('name'),business_name:v('business'),email:v('email'),phone:ph||'Not provided',
-   package:NM[plan],total_due:usd(tot),currency:'USD',
-   payment_status:'PENDING — not paid yet. Match a PayPal payment (same name/email and amount) before starting.',order_datetime:now.toISOString()+' (UTC) · '+now.toLocaleString('en-US',{timeZoneName:'short'})+' ('+tz+')'})});
+   /* plain wording on purpose: Formspree's spam filter held the older version. The dashboard app reads "NEW ORDER", the price and these field names. */
+   _subject:'NEW ORDER: '+pkg+' '+usd(tot)+' from '+v('name'),message:v('name')+' from '+v('business')+' ordered the '+pkg+' on the Interface website.',
+   customer_name:v('name'),business_name:v('business'),email:v('email'),phone:ph||'Not provided',package:pkg,total_due:usd(tot),order_reference:id,
+   status:'New order, waiting for photos and details',ordered_on:now.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})+' ('+tz+')'})});
   if(!res.ok)throw 0;done(id,pkg,tot,now,plan)}
  catch(x){er.textContent='We couldn’t send your order. Please check your connection and try again, or email '+BIZ+'.'}
  finally{busy=false;sb.disabled=false;sb.textContent=label()}});
