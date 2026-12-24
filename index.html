@@ -250,13 +250,22 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 @media (max-width:600px) and (max-height:790px){#ord.drop .ob{min-height:0;padding-bottom:14px}.drop .pk label{min-height:44px;padding-top:9px;padding-bottom:9px}.drop .pk label:has(:checked)::after{top:12px}
 #ord.drop .f{margin-bottom:8px}#ord.drop .f input{min-height:44px}.drop .sel{padding:4px 0;margin-bottom:10px}.drop .pk{margin-top:-10px;margin-bottom:8px}.drop .prog{margin-bottom:8px}.drop .oh{margin-bottom:2px}#ord.drop .pv{display:none}}
 @media (max-width:600px) and (max-height:640px){.drop .pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.drop .pk label:has(:checked)::after{top:8px}#ord.drop .f input{min-height:42px}.drop .oh{min-height:52px}}
+/* the script adds t1, then t2, then t3 until everything fits the screen, so the box never scrolls */
+html:has(#ord[open]){overflow:hidden}
+@media (max-width:600px){
+#ord.t1{max-height:calc(100dvh - 20px)}#ord.t1 .ob{min-height:0;padding-bottom:12px}.t1 .oh{min-height:54px;margin-bottom:2px}.t1 .ox{top:6px}.t1 .prog{margin-bottom:8px}.t1 .sel{padding:4px 0;margin-bottom:8px}.t1 .pk{margin-top:-8px;margin-bottom:8px}.t1 .pk label{min-height:42px;padding-top:8px;padding-bottom:8px}.t1 .pk label:has(:checked)::after{top:11px}
+#ord.t1 .f{margin-bottom:8px}#ord.t1 .f input{min-height:44px;padding:7px 14px}#ord.t1 .btn{min-height:48px}#ord.t1 .yn{margin:0 0 6px;font-size:.76rem}#ord.t1 .er{font-size:.8rem;line-height:1.3}
+.t1 #ok p{margin-bottom:6px;font-size:.86rem}.t1 #ok .okr>*{padding:6px 0;font-size:.86rem}.t1 #ok .pts{gap:7px;margin-top:10px;font-size:.84rem}.t1 #ok .pays{padding-top:4px}
+.t2 .fd .f:nth-of-type(n+3){grid-column:auto}.t2 .pk label{min-height:36px;padding-top:5px;padding-bottom:5px}.t2 .pk label:has(:checked)::after{top:8px}#ord.t2 .f input{min-height:40px}#ord.t2 .btn{min-height:46px}#ord.t2 .go .pv{display:none}#ord.t2 .f{margin-bottom:6px}.t2 #ok .okr>*{padding:4px 0}.t2 #ok .pts{gap:5px;font-size:.8rem;line-height:1.3}.t2 #ok p{font-size:.82rem;line-height:1.35}
+.t3 .oh{min-height:46px;margin-bottom:0}.t3 .ox{width:36px;height:36px;top:5px}.t3 .prog{margin-bottom:4px}.t3 .prog span{display:none}.t3 .sel{padding:0;margin-bottom:6px}.t3 .sel small{display:none}.t3 .pk{margin-top:-6px;margin-bottom:4px}.t3 .pk label{min-height:32px;padding-top:3px;padding-bottom:3px}.t3 .pk label:has(:checked)::after{top:6px}#ord.t3 .yn{display:none}#ord.t3 .f input{min-height:36px;padding:5px 12px}#ord.t3 .btn{min-height:42px}#ord.t3 .again{min-height:26px}
+}
 /* short laptop windows: everything fits without scrolling */
 @media (min-width:601px) and (max-height:800px){#ord{width:min(560px,calc(100% - 32px))}.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#ord .ob{padding-bottom:20px}.prog{margin-bottom:12px}#ok .pts{gap:9px;margin:14px 0}}
 @media (min-width:601px) and (max-height:600px){#ord .btn{min-height:48px}.prog{margin-bottom:6px}#ord .f{margin-bottom:8px}#ord .f input{min-height:44px;padding:8px 14px}#ok>*{margin-top:8px!important;margin-bottom:8px!important;line-height:1.4}#ok>.oh,#ok>.prog{margin-top:0!important}#ok .okr>*{padding-top:6px!important;padding-bottom:6px!important}#ok .pts{gap:6px}#ord .ob{padding-bottom:12px}}
 /* wider screens always show the three packages; phones keep the one line with Change */
 @media (min-width:601px){#ord #pk[hidden]{display:block!important}#sc{display:none}}
 @media (min-width:601px) and (max-height:735px){.sel{display:none}.pk{margin-top:0}.pk label{min-height:42px;padding-top:9px;padding-bottom:9px}.pk label:has(:checked)::after{top:11px}}
-@media (min-width:601px) and (max-height:600px){.pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.pk label:has(:checked)::after{top:8px}#ord .oh{min-height:60px;margin-bottom:0}}
+@media (min-width:601px) and (max-height:600px){#ord .yn{font-size:.72rem;margin:-4px 0 4px}.pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.pk label:has(:checked)::after{top:8px}#ord .oh{min-height:60px;margin-bottom:0}}
 @media (prefers-reduced-motion:reduce){#ord{animation:none!important}}
 </style>
 </head>
@@ -420,10 +429,13 @@ const PR={starter:249,standard:499,yearly:999},NM={starter:'Starter Package',sta
 const FS='https://formspree.io/f/xqpbyydz',APP='https://interface-dashboard.theinterface.workers.dev/api/order',PP={starter:'https://www.paypal.com/ncp/payment/DDUJ6PDADZ2T8',standard:'https://www.paypal.com/ncp/payment/3AAKGF6GSQNHQ',yearly:'https://www.paypal.com/ncp/payment/HJBQAY4DV58ZN'},PN={starter:'Starter Website',standard:'Standard Website',yearly:'Yearly Care'};
 const $=n=>f.elements[n],usd=n=>'$'+n.toLocaleString('en-US');
 const total=()=>PR[$('plan').value],label=()=>'Continue to Payment · '+usd(total());
-const UN={starter:'one-time',standard:'one-time',yearly:'for one year'},pick=o=>{const k=document.getElementById('pk'),c=document.getElementById('sc'),turn=c.offsetParent&&k.hidden===o,was=turn&&d.getBoundingClientRect();
- k.hidden=!o;c.setAttribute('aria-expanded',o);c.textContent=o?'Close':'Change';d.classList.toggle('drop',!!(o&&c.offsetParent));
+const UN={starter:'one-time',standard:'one-time',yearly:'for one year'},
+/* tightens the box step by step until everything is in view */
+fit=()=>{const over=()=>d.scrollHeight>d.clientHeight+1;d.classList.remove('t1','t2','t3');d.style.overflow='';for(const t of['t1','t2','t3']){if(!over())break;d.classList.add(t)}full=!over();if(full)d.style.overflow='hidden'},
+pick=o=>{const k=document.getElementById('pk'),c=document.getElementById('sc'),turn=c.offsetParent&&k.hidden===o,was=turn&&d.getBoundingClientRect();
+ k.hidden=!o;c.setAttribute('aria-expanded',o);c.textContent=o?'Close':'Change';d.classList.toggle('drop',!!(o&&c.offsetParent));if(!o)d.style.margin='';if(d.open)fit();
  /* on phones the box grows downward to hold the list, and moves up only when the screen has no room left below */
- if(!o)d.style.margin='';if(!turn)return;
+ if(!turn)return;
  if(o)d.style.margin=Math.max(10,Math.min(was.top,innerHeight-12-d.offsetHeight))+'px auto auto';
  const now=d.getBoundingClientRect();if(!rmo)d.animate([{height:was.height+'px',marginTop:was.top+'px',marginBottom:'auto',overflow:'hidden'},{height:now.height+'px',marginTop:now.top+'px',marginBottom:'auto',overflow:'hidden'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})};
 document.getElementById('sc').onclick=()=>pick(document.getElementById('pk').hidden);
@@ -431,19 +443,23 @@ function sync(){const k=$('plan').value;document.getElementById('sn').textConten
 f.addEventListener('change',e=>{sync();if(e.target.name==='plan'){pick(false);document.getElementById('sc').focus()}});
 function open(p){ok.hidden=true;f.hidden=false;document.getElementById('oe').textContent='';
  if(p in PR)$('plan').value=p;pick(false);
- sync();d.showModal();document.body.style.overflow='hidden'}
+ sync();if(!d.open)d.showModal();document.body.style.overflow='hidden';fit()}
 /* an order that went on to PayPal is remembered in this tab, so a reload or a closed window doesn't lose it */
 const keep=o=>{try{o?sessionStorage.setItem('order',JSON.stringify(o)):sessionStorage.removeItem('order')}catch(e){}},kept=()=>{try{return JSON.parse(sessionStorage.getItem('order'))}catch(e){return null}};
 function resume(o){o.shut=false;keep(o);f.hidden=true;ok.hidden=false;d.showModal();document.body.style.overflow='hidden';done(o)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();const l=document.getElementById('links');l&&l.classList.remove('open');const o=kept();o?resume(o):open(b.dataset.order)}
  if(e.target.closest('#ord [data-close]'))d.close()});
 d.addEventListener('click',e=>{if(e.target===d)d.close()});
+/* phones like to drag the page behind a box, so a finger moves nothing here unless the keyboard is up */
+let full=false;const board=()=>window.visualViewport&&visualViewport.height<innerHeight-90;
+d.addEventListener('touchmove',e=>{if(full&&!board()&&e.touches.length===1&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('resize',()=>{if(d.open&&!board())fit()});document.fonts&&document.fonts.ready.then(()=>{if(d.open)fit()});
 d.addEventListener('close',()=>{document.body.style.overflow='';const o=kept();if(o)keep({...o,shut:true})});
 /* people type emails and numbers their own way, so clean them up instead of refusing them */
 const TIDY={email:s=>(/<([^>]+)>/.exec(s)?.[1]||s).replace(/^mailto:/i,'').replace(/\s+/g,'').replace(/,(?=[a-z]{2,}$)/i,'.').replace(/[.,;]+$/,''),
  phone:s=>{const g=s.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return /^[+\d\s().-]+$/.test(s)&&g.length===10&&/^[2-9]/.test(g)&&(s[0]!=='+'||s.startsWith('+1'))?'('+g.slice(0,3)+') '+g.slice(3,6)+'-'+g.slice(6):s}};
 f.addEventListener('focusout',e=>{const t=TIDY[e.target.name];if(t&&e.target.value.trim())e.target.value=t(e.target.value.trim())});
-f.addEventListener('input',e=>{if(e.target.getAttribute('aria-invalid')==='true'){e.target.setAttribute('aria-invalid',false);document.getElementById('oe').textContent=''}});
+f.addEventListener('input',e=>{if(e.target.getAttribute('aria-invalid')==='true'){e.target.setAttribute('aria-invalid',false);document.getElementById('oe').textContent='';if(!board())fit()}});
 const EM=/^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[A-Za-z]{2,}$/;
 function ref(){const t=new Date(),p=n=>String(n).padStart(2,'0'),a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(6));
  return 'TIC-'+String(t.getFullYear()).slice(2)+p(t.getMonth()+1)+p(t.getDate())+'-'+[...r].map(x=>a[x%a.length]).join('')}
@@ -453,7 +469,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const er
  if(!EM.test(v('email')))bad.push(['email','your full email address']);
  const ph=v('phone'),dg=ph.replace(/\D/g,'');if(ph&&dg.length<7)bad.push(['phone','your full contact number, or leave it blank']);
  ['name','business','email','phone'].forEach(k=>$(k).setAttribute('aria-invalid',bad.some(b=>b[0]===k)));
- if(bad.length){er.textContent='Please add '+bad.map(b=>b[1]).join(', ').replace(/, ([^,]*)$/,bad.length>2?', and $1':' and $1')+'.';$(bad[0][0]).focus();return}
+ if(bad.length){er.textContent='Please add '+bad.map(b=>b[1]).join(', ').replace(/, ([^,]*)$/,bad.length>2?', and $1':' and $1')+'.';fit();$(bad[0][0]).focus();return}
  if(v('_gotcha'))return;
  const plan=$('plan').value,tot=total(),id=ref(),pkg=NM[plan];
  busy=true;const sb=document.getElementById('osb');sb.disabled=true;sb.textContent='One Moment…';er.textContent='';
@@ -461,7 +477,7 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const er
  /* the dashboard app keeps the details quietly until PayPal confirms the payment; nobody is emailed or alerted before that */
  const save=()=>fetch(APP,{method:'POST',signal:AbortSignal.timeout?.(8000),body:JSON.stringify({ref:id,name:o.who,business:o.business,email:o.email,phone:ph,price:tot})}).then(r=>r.ok,()=>false);
  try{if(!await save()&&!await save())throw 0;done(o)}
- catch(x){er.textContent='We couldn’t save your details. Please check your connection and try again, or email '+BIZ+'.'}
+ catch(x){er.textContent='We couldn’t save your details. Please check your connection and try again, or email '+BIZ+'.';fit()}
  finally{busy=false;sb.disabled=false;sb.textContent=label()}});
 /* the order email goes out once, after the payment. Plain wording on purpose: Formspree's spam filter held an older version.
    The dashboard app reads "NEW ORDER", the price and these field names. */
@@ -499,7 +515,7 @@ function done(o){
    const pw=el('div',null,'pays'),hm=el('button','Back to the Website','btn ln');hm.type='button';hm.onclick=()=>{keep(null);d.close();scrollTo({top:0})};pw.append(m,hm);ok.append(pw);
    ok.append(el('p','Send to '+BIZ,'pv'));
   }
-  d.scrollTop=0;t.focus()};
+  fit();d.scrollTop=0;t.focus({preventScroll:true})};
  pick(false);f.hidden=true;ok.hidden=false;show(1);f.reset();sync()}
 {const o=kept();if(o&&!o.shut&&o.plan in PP)resume(o)}
 })();
