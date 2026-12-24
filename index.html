@@ -241,6 +241,11 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 }
 #ok .pts span{min-width:0;overflow-wrap:anywhere}
 @media (max-width:600px) and (max-height:640px){.fd .f:nth-of-type(n+3){grid-column:auto}#ok .pts{gap:5px;margin-top:8px}.oh{min-height:54px}.ox{top:6px}#ok .okr>*{padding:5px 0}.prog{margin-bottom:4px}}
+@media (max-width:600px) and (min-height:641px){#ord .ob{box-sizing:border-box;min-height:min(calc(100dvh - 72px),620px);display:flex;flex-direction:column}
+.oh{min-height:62px;margin-bottom:8px}.ox{top:10px}.prog{margin-bottom:14px}.sel{padding:8px 0;margin-bottom:14px}.pk{margin-top:-14px}.pk label{min-height:54px;align-items:center;padding-top:14px;padding-bottom:14px}.pk label:has(:checked)::after{top:17px}
+#ord .f{margin-bottom:12px}#ord .f input{min-height:48px}#ord .btn{min-height:52px}#ord .go{margin-top:auto}
+#ord #of:has(.pk:not([hidden])){min-height:0}
+#ok p{margin-bottom:10px;font-size:.92rem}#ok .okr>*{padding:9px 0;font-size:.9rem}#ok .pts{gap:12px;margin:14px 0 0;font-size:.88rem}#ok .pays{margin-top:auto;padding-top:14px}}
 /* short laptop windows: everything fits without scrolling */
 @media (min-width:601px) and (max-height:800px){#ord{width:min(560px,calc(100% - 32px))}.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#ord .ob{padding-bottom:20px}.prog{margin-bottom:12px}#ok .pts{gap:9px;margin:14px 0}}
 @media (min-width:601px) and (max-height:600px){#ord .btn{min-height:48px}.prog{margin-bottom:6px}#ord .f{margin-bottom:8px}#ord .f input{min-height:44px;padding:8px 14px}#ok>*{margin-top:8px!important;margin-bottom:8px!important;line-height:1.4}#ok>.oh,#ok>.prog{margin-top:0!important}#ok .okr>*{padding-top:6px!important;padding-bottom:6px!important}#ok .pts{gap:6px}#ord .ob{padding-bottom:12px}}
@@ -404,7 +409,7 @@ function d(t){g.rotation.y=t*.0003;g.rotation.x=t*.0002;rg.rotation.z=t*.0004;R.
 if(rmo)d(0);else(function f(t){requestAnimationFrame(f);if(on&&!document.hidden)d(t)})(0)}catch(e){cv.style.display='none'}})();
 }
 {const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';j.onload=scenes;document.head.append(j)}
-/* simple order form: details go to Formspree, payment via PayPal payment links (The Interface Co. business account), order stays PENDING until payment is checked in PayPal */
+/* simple order form: details go to Formspree, payment via PayPal payment links (The Interface Co. business account), details stay in the dashboard app until PayPal confirms the payment, then the order email goes out */
 (function(){
 const d=document.getElementById('ord'),f=document.getElementById('of'),ok=document.getElementById('ok');if(!d||!d.showModal)return;
 const PR={starter:249,standard:499,yearly:999},NM={starter:'Starter Package',standard:'Standard Package',yearly:'Yearly Care (1 year)'},BIZ='theinterfaceco@gmail.com';
@@ -441,19 +446,21 @@ f.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const er
  ['name','business','email','phone'].forEach(k=>$(k).setAttribute('aria-invalid',bad.some(b=>b[0]===k)));
  if(bad.length){er.textContent='Please add '+bad.map(b=>b[1]).join(', ').replace(/, ([^,]*)$/,bad.length>2?', and $1':' and $1')+'.';$(bad[0][0]).focus();return}
  if(v('_gotcha'))return;
- const plan=$('plan').value,tot=total(),id=ref(),pkg=NM[plan],now=new Date();
- const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'local';
- busy=true;const sb=document.getElementById('osb');sb.disabled=true;sb.textContent='Sending…';er.textContent='';
- /* the dashboard app gets the order too, for an alert at once; Formspree's email is the copy. One of the two is enough. */
- const app=fetch(APP,{method:'POST',keepalive:true,signal:AbortSignal.timeout?.(8000),body:JSON.stringify({ref:id,name:v('name'),business:v('business'),email:v('email'),phone:ph,price:tot})}).then(r=>r.ok,()=>false);
- try{const mail=await fetch(FS,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
-   /* plain wording on purpose: Formspree's spam filter held the older version. The dashboard app reads "NEW ORDER", the price and these field names. */
-   _subject:'NEW ORDER: '+pkg+' '+usd(tot)+' from '+v('name'),message:v('name')+' from '+v('business')+' ordered the '+pkg+' on the Interface website.',
-   customer_name:v('name'),business_name:v('business'),email:v('email'),phone:ph||'Not provided',package:pkg,total_due:usd(tot),order_reference:id,
-   status:'New order, waiting for photos and details',ordered_on:now.toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})+' ('+tz+')'})}).then(r=>r.ok,()=>false);
-  if(!mail&&!await app)throw 0;done({id,pkg,tot,plan,who:v('name')})}
- catch(x){er.textContent='We couldn’t send your order. Please check your connection and try again, or email '+BIZ+'.'}
+ const plan=$('plan').value,tot=total(),id=ref(),pkg=NM[plan];
+ busy=true;const sb=document.getElementById('osb');sb.disabled=true;sb.textContent='One Moment…';er.textContent='';
+ const o={id,pkg,tot,plan,who:v('name'),business:v('business'),email:v('email'),phone:ph};
+ /* the dashboard app keeps the details quietly until PayPal confirms the payment; nobody is emailed or alerted before that */
+ const save=()=>fetch(APP,{method:'POST',signal:AbortSignal.timeout?.(8000),body:JSON.stringify({ref:id,name:o.who,business:o.business,email:o.email,phone:ph,price:tot})}).then(r=>r.ok,()=>false);
+ try{if(!await save()&&!await save())throw 0;done(o)}
+ catch(x){er.textContent='We couldn’t save your details. Please check your connection and try again, or email '+BIZ+'.'}
  finally{busy=false;sb.disabled=false;sb.textContent=label()}});
+/* the order email goes out once, after the payment. Plain wording on purpose: Formspree's spam filter held an older version.
+   The dashboard app reads "NEW ORDER", the price and these field names. */
+function mail(o){if(o.mailed)return;o.mailed=true;keep(o);
+ fetch(FS,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
+  _subject:'NEW ORDER: '+o.pkg+' '+usd(o.tot)+' from '+o.who,message:o.who+' from '+o.business+' ordered and paid for the '+o.pkg+' on the Interface website.',
+  customer_name:o.who,business_name:o.business,email:o.email,phone:o.phone||'Not provided',package:o.pkg,total_due:usd(o.tot),order_reference:o.id,
+  status:'Paid, waiting for photos and details'})}).then(r=>{if(!r.ok)throw 0}).catch(()=>{o.mailed=false;const k=kept();if(k&&k.id===o.id)keep({...k,mailed:false})})}
 let turn=0;
 function done(o){
  const {id,pkg,tot,plan,who}=o,el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
@@ -463,7 +470,7 @@ function done(o){
  const paid=()=>fetch(APP+'?ref='+id,{cache:'no-store',signal:AbortSignal.timeout?.(8000)}).then(r=>r.json()).then(r=>r.paid===true,()=>false);
  const watch=()=>{const me=++turn,from=Date.now();let next,asking=false;
   const ask=async()=>{clearTimeout(next);if(me!==turn||!d.open)return document.removeEventListener('visibilitychange',ask);
-   if(!document.hidden&&!asking){asking=true;const yes=await paid();asking=false;if(me!==turn||!d.open)return;if(yes){turn++;document.removeEventListener('visibilitychange',ask);return show(2)}}
+   if(!document.hidden&&!asking){asking=true;const yes=await paid();asking=false;if(me!==turn||!d.open)return;if(yes){turn++;document.removeEventListener('visibilitychange',ask);mail(o);return show(2)}}
    clearTimeout(next);next=setTimeout(ask,Date.now()-from<6e5?5e3:2e4)};
   document.addEventListener('visibilitychange',ask);ask()};
  const show=n=>{ok.replaceChildren();
@@ -471,8 +478,8 @@ function done(o){
   t.tabIndex=-1;h.append(x,t);
   const pg=document.getElementById('prog').cloneNode(true);pg.removeAttribute('id');[...pg.children].forEach((li,i)=>{li.classList.toggle('done',i<n);i===n?li.setAttribute('aria-current','step'):li.removeAttribute('aria-current');if(i<n)li.firstElementChild.textContent='✓'});ok.append(h,pg);
   if(n===1){
-   ok.append(el('p',o.went?'Please finish paying in the PayPal tab. The next step opens here by itself when PayPal confirms your payment. This can take a few minutes.':'Thank you for choosing The Interface Co.! We’ve received your order. The next step is to pay with PayPal.'));
-   const rows=el('div',null,'okr');[['Order reference',id],['Package',pkg],['Amount due',usd(tot)+' USD'],['Payment',o.went?'Waiting for PayPal':'Pending']].forEach(([k,v])=>{const r=el('div');r.append(el('span',k),el('b',v));rows.append(r)});ok.append(rows);
+   ok.append(el('p',o.went?'Please finish paying in the PayPal tab. The next step opens here by itself when PayPal confirms your payment. This can take a few minutes.':'Thank you for choosing The Interface Co.! Your order is complete once you pay with PayPal.'));
+   const rows=el('div',null,'okr');[['Order reference',id],['Package',pkg],['Amount due',usd(tot)+' USD'],['Payment',o.went?'Waiting for PayPal':'Not paid yet']].forEach(([k,v])=>{const r=el('div');r.append(el('span',k),el('b',v));rows.append(r)});ok.append(rows);
    const pw=el('div',null,'pays'),a=el('a',o.went?'Open PayPal Again':'Pay '+usd(PR[plan])+' with PayPal',o.went?'btn ln':'btn');a.href=PP[plan];a.target='_blank';a.rel='noopener';a.onclick=()=>{o.went=true;keep(o);setTimeout(()=>{if(d.open&&!ok.hidden)show(1)},600)};pw.append(a);
    if(o.went){const nw=el('button','Start a New Order','again');nw.type='button';nw.onclick=()=>{turn++;keep(null);open(plan)};pw.append(nw)}ok.append(pw);if(o.went)watch();
    ok.append(points([[CLOCK,o.went?'Already paid and still waiting? Email '+BIZ+' with your order reference.':'You can send your photos after PayPal confirms your payment.'],...(o.went?[]:[[MAN,'Pay with the same name and email you used here, so we can match it.']])]));
