@@ -234,8 +234,7 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 .prog{margin-bottom:8px}.prog b{width:26px;height:26px}.prog li+li::before{top:12px}
 .sel{padding:4px 0;margin-bottom:10px}.pk{margin-top:-10px}.pk label{min-height:44px;padding-top:10px;padding-bottom:10px}.pk label:has(:checked)::after{top:12px}
 .fd{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.fd .f:nth-of-type(n+3){grid-column:1/-1}#ord .er:not(:empty)~.pv{display:none}
-/* Change drops the list down; the box keeps its size and the rest moves below, to scroll to */
-#ord .pk:not([hidden])~.go{position:static}.pk:not([hidden]){animation:pkin .22s ease-out}@keyframes pkin{from{opacity:0;transform:translateY(-8px)}}
+
 #ord .f{margin-bottom:8px;font-size:.86rem;white-space:nowrap}#ord .f input{min-height:44px;padding:8px 14px;margin-top:3px;border-radius:14px}
 #ord .btn{min-height:50px}#ord .pv{font-size:.74rem;margin-top:8px}
 #ord .go{position:sticky;bottom:0;padding-top:6px;background:var(--pn2)}
@@ -247,6 +246,10 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 .oh{min-height:62px;margin-bottom:8px}.ox{top:10px}.prog{margin-bottom:14px}.sel{padding:8px 0;margin-bottom:14px}.pk{margin-top:-14px}.pk label{min-height:54px;align-items:center;padding-top:14px;padding-bottom:14px}.pk label:has(:checked)::after{top:17px}
 #ord .f{margin-bottom:12px}#ord .f input{min-height:48px}#ord .btn{min-height:52px}#ord .go{margin-top:auto}
 #ok p{margin-bottom:10px;font-size:.92rem}#ok .okr>*{padding:9px 0;font-size:.9rem}#ok .pts{gap:12px;margin:14px 0 0;font-size:.88rem}#ok .pays{margin-top:auto;padding-top:14px}}
+@media (max-width:600px){#ord.drop{max-height:calc(100dvh - 20px)}}
+@media (max-width:600px) and (max-height:790px){#ord.drop .ob{min-height:0;padding-bottom:14px}.drop .pk label{min-height:44px;padding-top:9px;padding-bottom:9px}.drop .pk label:has(:checked)::after{top:12px}
+#ord.drop .f{margin-bottom:8px}#ord.drop .f input{min-height:44px}.drop .sel{padding:4px 0;margin-bottom:10px}.drop .pk{margin-top:-10px;margin-bottom:8px}.drop .prog{margin-bottom:8px}.drop .oh{margin-bottom:2px}#ord.drop .pv{display:none}}
+@media (max-width:600px) and (max-height:640px){.drop .pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.drop .pk label:has(:checked)::after{top:8px}#ord.drop .f input{min-height:42px}.drop .oh{min-height:52px}}
 /* short laptop windows: everything fits without scrolling */
 @media (min-width:601px) and (max-height:800px){#ord{width:min(560px,calc(100% - 32px))}.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#ord .ob{padding-bottom:20px}.prog{margin-bottom:12px}#ok .pts{gap:9px;margin:14px 0}}
 @media (min-width:601px) and (max-height:600px){#ord .btn{min-height:48px}.prog{margin-bottom:6px}#ord .f{margin-bottom:8px}#ord .f input{min-height:44px;padding:8px 14px}#ok>*{margin-top:8px!important;margin-bottom:8px!important;line-height:1.4}#ok>.oh,#ok>.prog{margin-top:0!important}#ok .okr>*{padding-top:6px!important;padding-bottom:6px!important}#ok .pts{gap:6px}#ord .ob{padding-bottom:12px}}
@@ -254,7 +257,7 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 @media (min-width:601px){#ord #pk[hidden]{display:block!important}#sc{display:none}}
 @media (min-width:601px) and (max-height:735px){.sel{display:none}.pk{margin-top:0}.pk label{min-height:42px;padding-top:9px;padding-bottom:9px}.pk label:has(:checked)::after{top:11px}}
 @media (min-width:601px) and (max-height:600px){.pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.pk label:has(:checked)::after{top:8px}#ord .oh{min-height:60px;margin-bottom:0}}
-@media (prefers-reduced-motion:reduce){#ord,.pk{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#ord{animation:none!important}}
 </style>
 </head>
 <body>
@@ -417,11 +420,12 @@ const PR={starter:249,standard:499,yearly:999},NM={starter:'Starter Package',sta
 const FS='https://formspree.io/f/xqpbyydz',APP='https://interface-dashboard.theinterface.workers.dev/api/order',PP={starter:'https://www.paypal.com/ncp/payment/DDUJ6PDADZ2T8',standard:'https://www.paypal.com/ncp/payment/3AAKGF6GSQNHQ',yearly:'https://www.paypal.com/ncp/payment/HJBQAY4DV58ZN'},PN={starter:'Starter Website',standard:'Standard Website',yearly:'Yearly Care'};
 const $=n=>f.elements[n],usd=n=>'$'+n.toLocaleString('en-US');
 const total=()=>PR[$('plan').value],label=()=>'Continue to Payment · '+usd(total());
-const UN={starter:'one-time',standard:'one-time',yearly:'for one year'},pick=o=>{const k=document.getElementById('pk'),c=document.getElementById('sc'),was=!k.hidden;
- if(o&&!was&&c.offsetParent){back=d.scrollTop;d.style.height=d.offsetHeight+'px'}
- k.hidden=!o;c.setAttribute('aria-expanded',o);c.textContent=o?'Close':'Change';
- if(!o){d.style.height='';if(was)d.scrollTop=back}};
-let back=0;
+const UN={starter:'one-time',standard:'one-time',yearly:'for one year'},pick=o=>{const k=document.getElementById('pk'),c=document.getElementById('sc'),turn=c.offsetParent&&k.hidden===o,was=turn&&d.getBoundingClientRect();
+ k.hidden=!o;c.setAttribute('aria-expanded',o);c.textContent=o?'Close':'Change';d.classList.toggle('drop',!!(o&&c.offsetParent));
+ /* on phones the box grows downward to hold the list, and moves up only when the screen has no room left below */
+ if(!o)d.style.margin='';if(!turn)return;
+ if(o)d.style.margin=Math.max(10,Math.min(was.top,innerHeight-12-d.offsetHeight))+'px auto auto';
+ const now=d.getBoundingClientRect();if(!rmo)d.animate([{height:was.height+'px',marginTop:was.top+'px',marginBottom:'auto',overflow:'hidden'},{height:now.height+'px',marginTop:now.top+'px',marginBottom:'auto',overflow:'hidden'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})};
 document.getElementById('sc').onclick=()=>pick(document.getElementById('pk').hidden);
 function sync(){const k=$('plan').value;document.getElementById('sn').textContent=PN[k];document.getElementById('sp').textContent=usd(PR[k])+' '+UN[k];document.getElementById('oyn').hidden=$('plan').value!=='yearly';document.getElementById('osb').textContent=label()}
 f.addEventListener('change',e=>{sync();if(e.target.name==='plan'){pick(false);document.getElementById('sc').focus()}});
