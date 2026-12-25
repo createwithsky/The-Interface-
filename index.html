@@ -140,8 +140,11 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 ::selection{background:var(--ice);color:#0D1733}
 @media (max-width:860px){
 #tg{display:grid}
-.links{display:none;position:absolute;top:var(--hh);left:0;right:0;flex-direction:column;align-items:flex-start;background:var(--out);padding:20px 24px;gap:16px}
-.links.open{display:flex}
+/* the menu is a small panel under its button, on the right half of the screen */
+.links{display:none;position:absolute;top:calc(var(--hh) - 2px);right:8px;width:clamp(170px,50vw,240px);flex-direction:column;align-items:stretch;background:var(--out);border:1px solid rgba(156,196,255,.2);border-radius:22px;padding:10px;gap:0;box-shadow:0 24px 50px -12px rgba(2,6,20,.7);transform-origin:calc(100% - 26px) 0}
+.links.open{display:flex;animation:menuin .28s cubic-bezier(.2,.8,.2,1)}@keyframes menuin{from{opacity:0;transform:translateY(-8px) scale(.8)}}
+.links a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-size:1rem}.links a:active{background:rgba(255,255,255,.1)}
+.links .btn{justify-content:center;min-height:46px;margin-top:8px;font-size:.95rem}
 .hero{position:relative;top:0;height:auto;min-height:84vh}
 .hint{display:none}
 .hc{padding:0 24px 40px}
@@ -223,43 +226,59 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 .pk,.fd{border:0;padding:0;margin:0;min-width:0}
 .sel{display:flex;align-items:center;justify-content:space-between;padding:12px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}.sel b{display:block;font:600 1.15rem/1.3 Montserrat,sans-serif;color:var(--navy)}.sel small{font-size:.88rem;color:var(--mute)}
 #ord .again{min-height:40px;border:0;background:none;color:var(--blue);font:600 .9rem Inter,sans-serif;cursor:pointer}
-#sc{min-height:44px;padding:0 0 0 16px;border:0;background:none;color:var(--blue);font:600 .95rem Inter,sans-serif;cursor:pointer}
+/* phones choose the package from a dropdown, wider screens from the list */
+#ord .ps select{appearance:none;-webkit-appearance:none;cursor:pointer;font-weight:500;text-overflow:ellipsis;padding-right:44px;background:var(--pn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235B7BE8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center/20px no-repeat}
+@media (max-width:600px){#ord .sel,#ord .pk{display:none}}
+@media (min-width:601px){#ord .ps{display:none}}
 .pk{margin:-12px 0 12px}.pk label{position:relative;display:flex;align-items:baseline;gap:8px;min-height:48px;padding:12px 34px 12px 0;border-bottom:1px solid var(--line);cursor:pointer}.pk input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .pk span{flex:1;font-weight:500}.pk b{font-weight:600}.pk small{font-size:.8rem;color:var(--mute);min-width:6.4em}
 .pk label:has(:checked)::after{content:"";position:absolute;right:8px;top:14px;width:7px;height:13px;border:solid var(--blue);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}.pk label:has(:focus-visible){outline:3px solid var(--ice);outline-offset:2px}
 #ord .yn{margin:-2px 0 12px}
-#ord .f{margin-bottom:12px}#ord .f input{border:1.5px solid transparent;border-radius:16px;min-height:50px;padding:12px 16px}#ord .f input:focus{outline:none;border-color:var(--blue)}#ord .f input[aria-invalid=true]{border-color:#d64545}
+#ord .f{margin-bottom:12px}#ord .f :is(input,select){border:1.5px solid transparent;border-radius:16px;min-height:50px;padding:12px 16px}#ord .f :is(input,select):focus{outline:none;border-color:var(--blue)}#ord .f :is(input,select)[aria-invalid=true]{border-color:#d64545}
 #ord .btn{min-height:54px;font-weight:600;font-size:1rem}#ord .er{text-align:center;margin:2px 0}#ord .er:empty{display:none}#ord .pv{text-align:center;margin:10px 0 0}
 .okr{border:0;padding:0}.okr div:first-child{border-top:0}
 #ok .pts{margin:22px 0 20px;font-size:.92rem;color:var(--mute)}
-/* phones: ordering is its own full page, not a box. It slides in from the right and back out */
+/* phones: a box over the website, never a full page, with everything in view */
 @media (max-width:600px){
-#ord{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
-#ord[open]{animation:pagein .4s cubic-bezier(.25,.7,.2,1)}#ord.in #of>:not(.oh){animation:none}#ord.out{animation:pageout .25s ease-in forwards}
-@keyframes pagein{from{transform:translateX(100%)}}@keyframes pageout{to{transform:translateX(100%)}}
-#ord .ob{box-sizing:border-box;padding:0 20px;min-height:100%}#of:not([hidden]){display:flex;flex-direction:column}
-.oh{margin:0 -20px 6px;padding-top:env(safe-area-inset-top,0px);min-height:calc(60px + env(safe-area-inset-top,0px))}.ox{left:12px;top:auto;bottom:8px}
-.pk:not([hidden]){animation:drop .3s ease-out}@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
-#ord .go,#ok{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
-#ord .go{position:sticky;bottom:0;z-index:2;margin:auto -20px 0;padding:12px 20px 0;background:linear-gradient(transparent,var(--pn2) 14px)}#ord .er:not(:empty)~.pv{display:none}
+#ord{width:calc(100% - 28px);max-width:440px;max-height:calc(100dvh - 40px);border-radius:26px}
+#ord .ob{padding:0 18px 16px}
+.oh{margin:0 -18px 4px;min-height:58px}.oh h3{font-size:1.05rem}.ox{left:10px;top:8px;width:42px;height:42px}
+.prog{margin-bottom:8px}.prog b{width:26px;height:26px}.prog li+li::before{top:12px}
+
+.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.fd .f:nth-of-type(n+3){grid-column:1/-1}#ord .er:not(:empty)~.pv{display:none}
+
+#ord .f{margin-bottom:8px;font-size:.86rem;white-space:nowrap}#ord .f :is(input,select){min-height:44px;padding:8px 14px;margin-top:3px;border-radius:14px}
+#ord .btn{min-height:50px}#ord .pv{font-size:.74rem;margin-top:8px}
+#ord .go{position:sticky;bottom:0;padding-top:6px;background:var(--pn2)}
+#ok p{line-height:1.4;font-size:.88rem;margin:0 0 6px}#ok .okr{margin:4px 0}#ok .okr>*{padding:6px 0;font-size:.86rem}#ok .pays{margin-top:10px;gap:8px}#ord .again{min-height:32px}#ok .pts{gap:7px;margin:10px 0 0;font-size:.84rem;line-height:1.4}#ok .pts svg{width:21px;height:21px}#ok .pts li{line-height:1.4}#ok .pays+.pv{margin-bottom:0}
 }
-@media (max-width:600px) and (max-height:720px){.prog{margin-bottom:10px}.prog b{width:26px;height:26px}.prog li+li::before{top:12px}.sel{padding:6px 0;margin-bottom:10px}.pk{margin-top:-10px}#ord .f{margin-bottom:8px}#ord .f input{min-height:44px;padding:8px 14px;margin-top:3px}#ord .pv{font-size:.72rem;margin-top:6px}#ord .btn{min-height:50px}#ok .pts{gap:10px;margin:14px 0}}
 #ok .pts span{min-width:0;overflow-wrap:anywhere}
-@media (max-width:600px) and (max-height:620px){#ok .pts{gap:9px;margin:12px 0}.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.fd .f:nth-of-type(2){white-space:nowrap;letter-spacing:-.03em}.prog{margin-bottom:4px}#ord .f input{min-height:42px}#ord .go{padding-top:8px}#ok .okr div{padding:7px 0}}
+@media (max-width:600px) and (max-height:640px){.fd .f:nth-of-type(n+3){grid-column:auto}#ok .pts{gap:5px;margin-top:8px}.oh{min-height:54px}.ox{top:6px}#ok .okr>*{padding:5px 0}.prog{margin-bottom:4px}}
+@media (max-width:600px) and (min-height:641px){#ord .ob{box-sizing:border-box;min-height:min(calc(100dvh - 72px),620px);display:flex;flex-direction:column}
+.oh{min-height:62px;margin-bottom:8px}.ox{top:10px}.prog{margin-bottom:14px}
+#ord .f{margin-bottom:12px}#ord .f :is(input,select){min-height:48px}#ord .btn{min-height:52px}#ord .go{margin-top:auto}
+#ok p{margin-bottom:10px;font-size:.92rem}#ok .okr>*{padding:9px 0;font-size:.9rem}#ok .pts{gap:12px;margin:14px 0 0;font-size:.88rem}#ok .pays{margin-top:auto;padding-top:14px}}
+/* the script adds t1, then t2, then t3 until everything fits the screen, so the box never scrolls */
 html:has(#ord[open]){overflow:hidden}
+@media (max-width:600px){
+#ord.t1{max-height:calc(100dvh - 20px)}#ord.t1 .ob{min-height:0;padding-bottom:12px}.t1 .oh{min-height:54px;margin-bottom:2px}.t1 .ox{top:6px}.t1 .prog{margin-bottom:8px}
+#ord.t1 .f{margin-bottom:8px}#ord.t1 .f :is(input,select){min-height:44px;padding:7px 14px}#ord.t1 .btn{min-height:48px}#ord.t1 .yn{margin:0 0 6px;font-size:.76rem}#ord.t1 .er{font-size:.8rem;line-height:1.3}
+.t1 #ok p{margin-bottom:6px;font-size:.86rem}.t1 #ok .okr>*{padding:6px 0;font-size:.86rem}.t1 #ok .pts{gap:7px;margin-top:10px;font-size:.84rem}.t1 #ok .pays{padding-top:4px}
+.t2 .fd .f:nth-of-type(n+3){grid-column:auto}#ord.t2 .f :is(input,select){min-height:40px}#ord.t2 .btn{min-height:46px}#ord.t2 .go .pv{display:none}#ord.t2 .f{margin-bottom:6px}.t2 #ok .okr>*{padding:4px 0}.t2 #ok .pts{gap:5px;font-size:.8rem;line-height:1.3}.t2 #ok p{font-size:.82rem;line-height:1.35}
+.t3 .oh{min-height:46px;margin-bottom:0}.t3 .ox{width:36px;height:36px;top:5px}.t3 .prog{margin-bottom:4px}.t3 .prog span{display:none}#ord.t3 .yn{display:none}#ord.t3 .f :is(input,select){min-height:36px;padding:5px 12px}#ord.t3 .btn{min-height:42px}#ord.t3 .again{min-height:26px}
+}
 /* short laptop windows: everything fits without scrolling */
 @media (min-width:601px) and (max-height:800px){#ord{width:min(560px,calc(100% - 32px))}.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#ord .ob{padding-bottom:20px}.prog{margin-bottom:12px}#ok .pts{gap:9px;margin:14px 0}}
-@media (min-width:601px) and (max-height:600px){#ord .btn{min-height:48px}.prog{margin-bottom:6px}#ord .f{margin-bottom:8px}#ord .f input{min-height:44px;padding:8px 14px}#ok>*{margin-top:8px!important;margin-bottom:8px!important;line-height:1.4}#ok>.oh,#ok>.prog{margin-top:0!important}#ok .okr>*{padding-top:6px!important;padding-bottom:6px!important}#ok .pts{gap:6px}#ord .ob{padding-bottom:12px}}
-/* wider screens always show the three packages; phones keep the one line with Change */
-@media (min-width:601px){#ord #pk[hidden]{display:block!important}#sc{display:none}}
+@media (min-width:601px) and (max-height:600px){#ord .btn{min-height:48px}.prog{margin-bottom:6px}#ord .f{margin-bottom:8px}#ord .f :is(input,select){min-height:44px;padding:8px 14px}#ok>*{margin-top:8px!important;margin-bottom:8px!important;line-height:1.4}#ok>.oh,#ok>.prog{margin-top:0!important}#ok .okr>*{padding-top:6px!important;padding-bottom:6px!important}#ok .pts{gap:6px}#ord .ob{padding-bottom:12px}}
+/* short laptop windows with the package list */
 @media (min-width:601px) and (max-height:735px){.sel{display:none}.pk{margin-top:0}.pk label{min-height:42px;padding-top:9px;padding-bottom:9px}.pk label:has(:checked)::after{top:11px}}
 @media (min-width:601px) and (max-height:600px){#ord .yn{font-size:.72rem;margin:-4px 0 4px}.pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.pk label:has(:checked)::after{top:8px}#ord .oh{min-height:60px;margin-bottom:0}}
-/* with motion turned off on the device, it only fades */
-@media (prefers-reduced-motion:reduce){#ord[open]{animation:dim .4s ease-out}#ord.out{animation:dimout .2s ease-in forwards}#ord.in #of>:not(.oh),#ok>:not(.oh):not(.prog),#ord .pk{animation:none}}
+/* with motion turned off on the device, the box only fades */
+@media (prefers-reduced-motion:reduce){#ord[open]{animation:dim .4s ease-out}#ord.out{animation:dimout .2s ease-in forwards}#ord.in #of>:not(.oh),#ok>:not(.oh):not(.prog){animation:none}}
 /* top bar slides away on the way down */
 header{transition:transform .3s ease}header.away{transform:translateY(calc(-100% - 48px))}
 @media (min-width:861px){.stage{transition:top .3s ease,height .3s ease}header.away~main .stage{top:12px;height:calc(100vh - 24px)}}
-@media (prefers-reduced-motion:reduce){header,.stage{transition:none}}
+@media (prefers-reduced-motion:reduce){header,.stage{transition:none}.links.open{animation:dim .2s}}
 </style>
 </head>
 <body>
@@ -353,8 +372,9 @@ header{transition:transform .3s ease}header.away{transform:translateY(calc(-100%
 <form id="of" class="ob" novalidate>
 <div class="oh"><button type="button" class="ox" data-close aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h3 id="ot" tabindex="-1" autofocus>Order Your Page</h3></div>
 <ol class="prog" id="prog" aria-label="Order steps"><li aria-current="step"><b>1</b><span>Your details</span></li><li><b>2</b><span>Payment</span></li><li><b>3</b><span>Send photos</span></li></ol>
-<div class="sel"><span><b id="sn">Standard Website</b><small id="sp">$499 one-time</small></span><button type="button" id="sc" aria-expanded="false" aria-controls="pk">Change</button></div>
-<fieldset class="pk" id="pk" hidden><legend class="vh">Your package</legend><label><input type="radio" name="plan" value="starter"><span>Starter</span><b>$249</b><small>one-time</small></label><label><input type="radio" name="plan" value="standard" checked><span>Standard</span><b>$499</b><small>one-time</small></label><label><input type="radio" name="plan" value="yearly"><span>Yearly Care</span><b>$999</b><small>for one year</small></label></fieldset>
+<label class="f ps">Package<select id="ps"><option value="starter">Starter — $249</option><option value="standard" selected>Standard — $499</option><option value="yearly">Yearly Care — $999</option></select></label>
+<div class="sel"><span><b id="sn">Standard Website</b><small id="sp">$499 one-time</small></span></div>
+<fieldset class="pk" id="pk"><legend class="vh">Your package</legend><label><input type="radio" name="plan" value="starter"><span>Starter</span><b>$249</b><small>one-time</small></label><label><input type="radio" name="plan" value="standard" checked><span>Standard</span><b>$499</b><small>one-time</small></label><label><input type="radio" name="plan" value="yearly"><span>Yearly Care</span><b>$999</b><small>for one year</small></label></fieldset>
 <p class="yn" id="oyn" hidden>Paid for one year. It does not renew automatically.</p>
 <fieldset class="fd"><legend class="vh">Your details</legend>
 <label class="f">Full name<input name="name" autocomplete="name" maxlength="100"></label>
@@ -370,7 +390,10 @@ header{transition:transform .3s ease}header.away{transform:translateY(calc(-100%
 <script>
 const tg=document.getElementById('tg'),ln=document.getElementById('links'),r0=document.documentElement,rmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 tg.onclick=()=>{const o=ln.classList.toggle('open');tg.setAttribute('aria-expanded',o)};
-ln.onclick=e=>{if(e.target.tagName==='A')ln.classList.remove('open')};
+const shutMenu=()=>{ln.classList.remove('open');tg.setAttribute('aria-expanded',false)};
+ln.onclick=e=>{if(e.target.tagName==='A')shutMenu()};
+document.addEventListener('click',e=>{if(!e.target.closest('header'))shutMenu()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ln.classList.contains('open')){shutMenu();tg.focus()}});
 document.getElementById('th').onclick=()=>{const c=r0.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';r0.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}};
 document.getElementById('pv').onclick=()=>{const v=document.getElementById('vid'),f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/vnIbLFr7qeg?autoplay=1&rel=0';f.title='How The Interface Co. works';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;v.replaceChildren(f)};
 /* pinned packages: blinds background + card swap */
@@ -424,34 +447,28 @@ const FS='https://formspree.io/f/xqpbyydz',APP='https://interface-dashboard.thei
 const $=n=>f.elements[n],usd=n=>'$'+n.toLocaleString('en-US');
 const total=()=>PR[$('plan').value],label=()=>'Continue to Payment · '+usd(total());
 const UN={starter:'one-time',standard:'one-time',yearly:'for one year'},
-/* notes whether everything is in view, so a finger only moves the page when there is more to see */
-fit=()=>{full=d.scrollHeight<=d.clientHeight+1},
-pick=o=>{const k=document.getElementById('pk'),c=document.getElementById('sc');k.hidden=!o;c.setAttribute('aria-expanded',o);c.textContent=o?'Close':'Change';if(!o)d.scrollTop=0;if(d.open)fit()};
-document.getElementById('sc').onclick=()=>pick(document.getElementById('pk').hidden);
-function sync(){const k=$('plan').value;document.getElementById('sn').textContent=PN[k];document.getElementById('sp').textContent=usd(PR[k])+' '+UN[k];document.getElementById('oyn').hidden=$('plan').value!=='yearly';document.getElementById('osb').textContent=label()}
-f.addEventListener('change',e=>{sync();if(e.target.name==='plan'){pick(false);document.getElementById('sc').focus()}});
+/* tightens the box step by step until everything is in view */
+fit=()=>{const over=()=>d.scrollHeight>d.clientHeight+1;d.classList.remove('t1','t2','t3');d.style.overflow='';for(const t of['t1','t2','t3']){if(!over())break;d.classList.add(t)}full=!over();if(full)d.style.overflow='hidden'};
+function sync(){const k=$('plan').value;document.getElementById('ps').value=k;document.getElementById('sn').textContent=PN[k];document.getElementById('sp').textContent=usd(PR[k])+' '+UN[k];document.getElementById('oyn').hidden=$('plan').value!=='yearly';document.getElementById('osb').textContent=label()}
+f.addEventListener('change',e=>{if(e.target.id==='ps')$('plan').value=e.target.value;sync();if(!board())fit()});
 /* where the pressed button sits, measured from the middle of the screen, so the box can grow from there */
 let ing,going;function rise(b){clearTimeout(going);d.classList.remove('out');const q=b&&b.getBoundingClientRect(),at=q&&q.width;d.style.setProperty('--ox',at?q.left+q.width/2-innerWidth/2+'px':'0px');d.style.setProperty('--oy',at?q.top+q.height/2-innerHeight/2+'px':'56px');
- clearTimeout(ing);d.classList.add('in');ing=setTimeout(()=>d.classList.remove('in'),500);if(!d.open)d.showModal();document.body.style.overflow='hidden';enter()}
-/* on phones the order is a page of its own, so the phone's Back button or swipe closes it instead of leaving the website */
-const enter=()=>{if(innerWidth>600||history.state?.order)return;history.scrollRestoration='manual';history.pushState({order:true},'')},
- leave=()=>{if(history.state?.order)history.back()};
-addEventListener('popstate',()=>{if(!history.state?.order&&d.open)shut()})
+ clearTimeout(ing);d.classList.add('in');ing=setTimeout(()=>d.classList.remove('in'),500);if(!d.open)d.showModal();document.body.style.overflow='hidden'}
 function open(p,b){ok.hidden=true;f.hidden=false;document.getElementById('oe').textContent='';
- if(p in PR)$('plan').value=p;pick(false);
+ if(p in PR)$('plan').value=p;
  sync();rise(b);fit()}
 /* an order that went on to PayPal is remembered in this tab, so a reload or a closed box doesn't lose it */
 const keep=o=>{try{o?sessionStorage.setItem('order',JSON.stringify(o)):sessionStorage.removeItem('order')}catch(e){}},kept=()=>{try{return JSON.parse(sessionStorage.getItem('order'))}catch(e){return null}};
 function resume(o,b){o.shut=false;keep(o);f.hidden=true;ok.hidden=false;rise(b);done(o)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();const l=document.getElementById('links');l&&l.classList.remove('open');const o=kept();o?resume(o,b):open(b.dataset.order,b)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();shutMenu();const o=kept();o?resume(o,b):open(b.dataset.order,b)}
  if(e.target.closest('#ord [data-close]'))shut()});
 function shut(){if(d.classList.contains('out'))return;d.classList.add('out');const o=kept();if(o)keep({...o,shut:true});going=setTimeout(()=>d.close(),rmo?190:240)}
 d.addEventListener('click',e=>{if(e.target===d)shut()});
-/* phones like to drag the website behind, so a finger moves nothing here unless there is more to see or the keyboard is up */
+/* phones like to drag the page behind a box, so a finger moves nothing here unless the keyboard is up */
 let full=false;const board=()=>window.visualViewport&&visualViewport.height<innerHeight-90;
 d.addEventListener('touchmove',e=>{if(full&&!board()&&e.touches.length===1&&e.cancelable)e.preventDefault()},{passive:false});
 addEventListener('resize',()=>{if(d.open&&!board())fit()});document.fonts&&document.fonts.ready.then(()=>{if(d.open)fit()});
-d.addEventListener('close',()=>{d.classList.remove('out');leave();document.body.style.overflow='';const o=kept();if(o)keep({...o,shut:true})});
+d.addEventListener('close',()=>{d.classList.remove('out');document.body.style.overflow='';const o=kept();if(o)keep({...o,shut:true})});
 /* people type emails and numbers their own way, so clean them up instead of refusing them */
 const TIDY={email:s=>(/<([^>]+)>/.exec(s)?.[1]||s).replace(/^mailto:/i,'').replace(/\s+/g,'').replace(/,(?=[a-z]{2,}$)/i,'.').replace(/[.,;]+$/,''),
  phone:s=>{const g=s.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');return /^[+\d\s().-]+$/.test(s)&&g.length===10&&/^[2-9]/.test(g)&&(s[0]!=='+'||s.startsWith('+1'))?'('+g.slice(0,3)+') '+g.slice(3,6)+'-'+g.slice(6):s}};
@@ -514,8 +531,8 @@ function done(o){
    ok.append(el('p','Send to '+BIZ,'pv'));
   }
   fit();d.scrollTop=0;t.focus({preventScroll:true})};
- pick(false);f.hidden=true;ok.hidden=false;show(1);f.reset();sync()}
-{const o=kept();if(o&&!o.shut&&o.plan in PP)resume(o);else if(history.state?.order){history.replaceState(null,'');history.scrollRestoration='auto'}}
+ f.hidden=true;ok.hidden=false;show(1);f.reset();sync()}
+{const o=kept();if(o&&!o.shut&&o.plan in PP)resume(o)}
 })();
 /* subtle 3D tilt + glare on cards, mouse only */
 (function(){if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
