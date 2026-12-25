@@ -561,6 +561,25 @@ addEventListener('scroll',()=>{const y=Math.min(Math.max(scrollY,0),document.doc
 if((y>last)!==down){down=y>last;turn=last}last=y;
 if(y<80||menu.classList.contains('open'))show();else if(down&&y-turn>10)bar.classList.add('away');else if(!down&&turn-y>4)show()},{passive:true});
 bar.addEventListener('focusin',show)})();
+/* links to a section glide there, up or down, instead of jumping; a touch, the wheel or a key stops the glide.
+   Runs on its own clock, because browsers turn their built-in smooth scroll into a jump when device animations are off */
+(function(){const root=document.documentElement,bar=document.querySelector('header');let raf=0;
+const stop=()=>{cancelAnimationFrame(raf);raf=0};
+['wheel','touchstart','pointerdown','keydown'].forEach(n=>addEventListener(n,stop,{passive:true}));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(2-2*t,3)/2;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');
+if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+const to=document.getElementById(a.hash.slice(1));if(!to)return;
+e.preventDefault();stop();
+const from=scrollY,down=to.getBoundingClientRect().top>bar.offsetHeight,
+/* the top bar hides on the way down, so only leave room for it on the way up */
+goal=()=>Math.max(0,Math.min(to.getBoundingClientRect().top+scrollY-(down?12:bar.offsetHeight),root.scrollHeight-innerHeight)),
+ms=Math.min(1400,Math.max(700,500+Math.abs(goal()-from)*.15));
+if(location.hash!==a.hash)history.pushState(null,'',a.hash);
+to.tabIndex=-1;to.style.outline='none';to.focus({preventScroll:true});
+let t0;const step=now=>{t0??=now;const t=Math.min(1,(now-t0)/ms);
+scrollTo({top:from+(goal()-from)*ease(t),behavior:'instant'});raf=t<1?requestAnimationFrame(step):0};
+raf=requestAnimationFrame(step)})})();
 </script>
 </body>
 </html>
