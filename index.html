@@ -140,8 +140,11 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 ::selection{background:var(--ice);color:#0D1733}
 @media (max-width:860px){
 #tg{display:grid}
-.links{display:none;position:absolute;top:var(--hh);left:0;right:0;flex-direction:column;align-items:flex-start;background:var(--out);padding:20px 24px;gap:16px}
-.links.open{display:flex}
+/* the menu is a small panel under its button, on the right half of the screen */
+.links{display:none;position:absolute;top:calc(var(--hh) - 2px);right:8px;width:clamp(170px,50vw,240px);flex-direction:column;align-items:stretch;background:var(--out);border:1px solid rgba(156,196,255,.2);border-radius:22px;padding:10px;gap:0;box-shadow:0 24px 50px -12px rgba(2,6,20,.7);transform-origin:calc(100% - 26px) 0}
+.links.open{display:flex;animation:menuin .28s cubic-bezier(.2,.8,.2,1)}@keyframes menuin{from{opacity:0;transform:translateY(-8px) scale(.8)}}
+.links a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-size:1rem}.links a:active{background:rgba(255,255,255,.1)}
+.links .btn{justify-content:center;min-height:46px;margin-top:8px;font-size:.95rem}
 .hero{position:relative;top:0;height:auto;min-height:84vh}
 .hint{display:none}
 .hc{padding:0 24px 40px}
@@ -165,12 +168,8 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 .plan button.btn{font-family:Inter,sans-serif}
 #ord{border:0;padding:0;margin:auto;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);border-radius:18px;background:var(--pn2);color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.5)}
 #ord::backdrop{background:rgba(5,10,30,.7)}
-/* the box grows out of the button that was pressed while the website dims, and shrinks back into it */
-#ord[open]{animation:ordin .45s cubic-bezier(.3,.3,.2,1)}#ord[open]::backdrop{animation:dim .4s ease-out}
-#ord.in #of>:not(.oh){animation:dim .25s ease-out .15s backwards}
-#ord.out{animation:ordout .25s cubic-bezier(.5,0,.8,.4) forwards}#ord.out::backdrop{animation:dimout .25s ease-in forwards}
 #ok>:not(.oh):not(.prog){animation:stepin .3s ease-out}
-@keyframes ordin{from{transform:translate(var(--ox,0px),var(--oy,56px)) scale(.25);opacity:0}35%{opacity:1}}@keyframes ordout{to{transform:translate(var(--ox,0px),var(--oy,40px)) scale(.25);opacity:0}}@keyframes dimout{to{opacity:0}}@keyframes dim{from{opacity:0}}@keyframes stepin{from{transform:translateX(18px);opacity:0}}
+@keyframes dimout{to{opacity:0}}@keyframes dim{from{opacity:0}}@keyframes stepin{from{transform:translateX(18px);opacity:0}}
 #ord [hidden]{display:none!important}
 .ob{padding:24px}
 .oh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.oh h3{margin:0;font-size:1.3rem}
@@ -215,7 +214,7 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 .plan li{position:relative;padding-left:28px}.plan li::before{content:"";position:absolute;left:5px;top:13px;width:6px;height:11px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .grp{border:1px solid var(--line);border-radius:14px;padding:6px 14px 14px;margin:0 0 14px;min-width:0}.grp legend{padding:0 6px;font-weight:600;font-size:.86rem;color:var(--mute)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .prog{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(3,1fr);font-size:.8rem;color:var(--mute);text-align:center}.prog li{position:relative;display:grid;justify-items:center;gap:5px}.prog b{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--pn2);font-weight:600}.prog li+li::before{content:"";position:absolute;top:14px;right:50%;width:100%;height:2px;background:var(--line)}.prog [aria-current] b,.prog .done b{background:var(--blue);border-color:var(--blue);color:var(--pn2)}.prog [aria-current]{color:var(--ink);font-weight:600}.prog .done+li::before{background:var(--blue)}
-/* order form: one clean page, no boxes; full screen on phones */
+/* order form: one clean page, no boxes */
 #ord{width:min(520px,calc(100% - 32px));border-radius:28px;overscroll-behavior:contain;scrollbar-width:thin}
 #ord .ob{padding:0 28px 24px}#ord h3:focus{outline:none}
 .oh{position:sticky;top:0;z-index:3;justify-content:center;min-height:68px;margin:0 -28px 8px;background:color-mix(in srgb,var(--pn2) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}.oh h3{font-size:1.1rem}
@@ -232,34 +231,39 @@ footer{color:#aebbe0;font-size:.85rem;padding:24px 28px 32px;display:flex;justif
 #ord .btn{min-height:54px;font-weight:600;font-size:1rem}#ord .er{text-align:center;margin:2px 0}#ord .er:empty{display:none}#ord .pv{text-align:center;margin:10px 0 0}
 .okr{border:0;padding:0}.okr div:first-child{border-top:0}
 #ok .pts{margin:22px 0 20px;font-size:.92rem;color:var(--mute)}
-/* phones: ordering is its own full page, not a box. It slides in from the right and back out */
-@media (max-width:600px){
+/* ordering is its own full page on every screen, not a box. It slides in from the right and back out */
 #ord{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-shadow:none}
-#ord[open]{animation:pagein .4s cubic-bezier(.25,.7,.2,1)}#ord.in #of>:not(.oh){animation:none}#ord.out{animation:pageout .25s ease-in forwards}
+#ord[open]{animation:pagein .4s cubic-bezier(.25,.7,.2,1)}#ord.out{animation:pageout .25s ease-in forwards}
 @keyframes pagein{from{transform:translateX(100%)}}@keyframes pageout{to{transform:translateX(100%)}}
-#ord .ob{box-sizing:border-box;padding:0 20px;min-height:100%}#of:not([hidden]){display:flex;flex-direction:column}
-.oh{margin:0 -20px 6px;padding-top:env(safe-area-inset-top,0px);min-height:calc(60px + env(safe-area-inset-top,0px))}.ox{left:12px;top:auto;bottom:8px}
+#ord .ob{--pad:20px;box-sizing:border-box;padding:0 var(--pad);min-height:100%}#of:not([hidden]){display:flex;flex-direction:column}
+.oh{margin:0 calc(-1*var(--pad)) 6px;padding-top:env(safe-area-inset-top,0px);min-height:calc(60px + env(safe-area-inset-top,0px))}.ox{left:12px;top:auto;bottom:8px}
 .pk:not([hidden]){animation:drop .3s ease-out}@keyframes drop{from{opacity:0;transform:translateY(-10px)}}
 #ord .go,#ok{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
 #ord .go{position:sticky;bottom:0;z-index:2;margin:auto -20px 0;padding:12px 20px 0;background:linear-gradient(transparent,var(--pn2) 14px)}#ord .er:not(:empty)~.pv{display:none}
-}
 @media (max-width:600px) and (max-height:720px){.prog{margin-bottom:10px}.prog b{width:26px;height:26px}.prog li+li::before{top:12px}.sel{padding:6px 0;margin-bottom:10px}.pk{margin-top:-10px}#ord .f{margin-bottom:8px}#ord .f input{min-height:44px;padding:8px 14px;margin-top:3px}#ord .pv{font-size:.72rem;margin-top:6px}#ord .btn{min-height:50px}#ok .pts{gap:10px;margin:14px 0}}
 #ok .pts span{min-width:0;overflow-wrap:anywhere}
 @media (max-width:600px) and (max-height:620px){#ok .pts{gap:9px;margin:12px 0}.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.fd .f:nth-of-type(2){white-space:nowrap;letter-spacing:-.03em}.prog{margin-bottom:4px}#ord .f input{min-height:42px}#ord .go{padding-top:8px}#ok .okr div{padding:7px 0}}
 html:has(#ord[open]){overflow:hidden}
-/* short laptop windows: everything fits without scrolling */
-@media (min-width:601px) and (max-height:800px){#ord{width:min(560px,calc(100% - 32px))}.fd{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#ord .ob{padding-bottom:20px}.prog{margin-bottom:12px}#ok .pts{gap:9px;margin:14px 0}}
-@media (min-width:601px) and (max-height:600px){#ord .btn{min-height:48px}.prog{margin-bottom:6px}#ord .f{margin-bottom:8px}#ord .f input{min-height:44px;padding:8px 14px}#ok>*{margin-top:8px!important;margin-bottom:8px!important;line-height:1.4}#ok>.oh,#ok>.prog{margin-top:0!important}#ok .okr>*{padding-top:6px!important;padding-bottom:6px!important}#ok .pts{gap:6px}#ord .ob{padding-bottom:12px}}
-/* wider screens always show the three packages; phones keep the one line with Change */
-@media (min-width:601px){#ord #pk[hidden]{display:block!important}#sc{display:none}}
-@media (min-width:601px) and (max-height:735px){.sel{display:none}.pk{margin-top:0}.pk label{min-height:42px;padding-top:9px;padding-bottom:9px}.pk label:has(:checked)::after{top:11px}}
-@media (min-width:601px) and (max-height:600px){#ord .yn{font-size:.72rem;margin:-4px 0 4px}.pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.pk label:has(:checked)::after{top:8px}#ord .oh{min-height:60px;margin-bottom:0}}
+/* wider screens: the three packages are always listed; laptops put them beside the details */
+@media (min-width:601px){
+#ord .ob{--pad:max(28px,calc(50vw - 280px))}#ord #pk[hidden]{display:block!important}#sc{display:none}
+.oh{min-height:76px}.oh h3{font-size:1.25rem}.ox{left:24px;bottom:16px}.prog{width:100%;max-width:560px;margin:8px auto 30px;font-size:.88rem}
+#ord .go{position:static;margin:14px 0 0;padding:0;background:none}
+}
+@media (min-width:861px){
+#ord #of{--pad:max(40px,calc(50vw - 500px))}#of:not([hidden]){display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto auto 1fr;gap:0 72px}
+#of .oh,#of .prog{grid-column:1/-1}#of .oh{grid-row:1}#of .prog{grid-row:2}#of .sel,#of .pk,#of .yn{grid-column:1}#of .sel{grid-row:3;padding-top:0}#of .pk{grid-row:4}#of .yn{grid-row:5}
+#of .fd{grid-column:2;grid-row:3/5;display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-content:start}#of .go{grid-column:2;grid-row:5/7}
+.pk label{min-height:60px;align-items:center}.pk label:has(:checked)::after{top:20px}
+}
+@media (min-width:861px) and (min-height:700px){#of .fd{grid-row:3/6;grid-template-columns:1fr}#of .go{grid-row:6}.pk label{min-height:72px}.pk label:has(:checked)::after{top:26px}}
+@media (min-width:601px) and (max-height:640px){.oh{min-height:62px}.ox{bottom:9px}.prog{margin:0 auto 14px}#ok .pts{gap:8px;margin:12px 0}#ok .okr>*{padding:7px 0}.pk label{min-height:48px}.pk label:has(:checked)::after{top:14px}}
 /* with motion turned off on the device, it only fades */
-@media (prefers-reduced-motion:reduce){#ord[open]{animation:dim .4s ease-out}#ord.out{animation:dimout .2s ease-in forwards}#ord.in #of>:not(.oh),#ok>:not(.oh):not(.prog),#ord .pk{animation:none}}
+@media (prefers-reduced-motion:reduce){#ord[open]{animation:dim .4s ease-out}#ord.out{animation:dimout .2s ease-in forwards}#ok>:not(.oh):not(.prog),#ord .pk{animation:none}}
 /* top bar slides away on the way down */
 header{transition:transform .3s ease}header.away{transform:translateY(calc(-100% - 48px))}
 @media (min-width:861px){.stage{transition:top .3s ease,height .3s ease}header.away~main .stage{top:12px;height:calc(100vh - 24px)}}
-@media (prefers-reduced-motion:reduce){header,.stage{transition:none}}
+@media (prefers-reduced-motion:reduce){header,.stage{transition:none}.links.open{animation:dim .2s}}
 </style>
 </head>
 <body>
@@ -370,7 +374,10 @@ header{transition:transform .3s ease}header.away{transform:translateY(calc(-100%
 <script>
 const tg=document.getElementById('tg'),ln=document.getElementById('links'),r0=document.documentElement,rmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
 tg.onclick=()=>{const o=ln.classList.toggle('open');tg.setAttribute('aria-expanded',o)};
-ln.onclick=e=>{if(e.target.tagName==='A')ln.classList.remove('open')};
+const shutMenu=()=>{ln.classList.remove('open');tg.setAttribute('aria-expanded',false)};
+ln.onclick=e=>{if(e.target.tagName==='A')shutMenu()};
+document.addEventListener('click',e=>{if(!e.target.closest('header'))shutMenu()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ln.classList.contains('open')){shutMenu();tg.focus()}});
 document.getElementById('th').onclick=()=>{const c=r0.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'),n=c==='dark'?'light':'dark';r0.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}};
 document.getElementById('pv').onclick=()=>{const v=document.getElementById('vid'),f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/vnIbLFr7qeg?autoplay=1&rel=0';f.title='How The Interface Co. works';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;v.replaceChildren(f)};
 /* pinned packages: blinds background + card swap */
@@ -430,23 +437,20 @@ pick=o=>{const k=document.getElementById('pk'),c=document.getElementById('sc');k
 document.getElementById('sc').onclick=()=>pick(document.getElementById('pk').hidden);
 function sync(){const k=$('plan').value;document.getElementById('sn').textContent=PN[k];document.getElementById('sp').textContent=usd(PR[k])+' '+UN[k];document.getElementById('oyn').hidden=$('plan').value!=='yearly';document.getElementById('osb').textContent=label()}
 f.addEventListener('change',e=>{sync();if(e.target.name==='plan'){pick(false);document.getElementById('sc').focus()}});
-/* where the pressed button sits, measured from the middle of the screen, so the box can grow from there */
-let ing,going;function rise(b){clearTimeout(going);d.classList.remove('out');const q=b&&b.getBoundingClientRect(),at=q&&q.width;d.style.setProperty('--ox',at?q.left+q.width/2-innerWidth/2+'px':'0px');d.style.setProperty('--oy',at?q.top+q.height/2-innerHeight/2+'px':'56px');
- clearTimeout(ing);d.classList.add('in');ing=setTimeout(()=>d.classList.remove('in'),500);if(!d.open)d.showModal();document.body.style.overflow='hidden';enter()}
-/* on phones the order is a page of its own, so the phone's Back button or swipe closes it instead of leaving the website */
-const enter=()=>{if(innerWidth>600||history.state?.order)return;history.scrollRestoration='manual';history.pushState({order:true},'')},
+let going;function rise(){clearTimeout(going);d.classList.remove('out');if(!d.open)d.showModal();document.body.style.overflow='hidden';enter()}
+/* the order is a page of its own, so the Back button or swipe closes it instead of leaving the website */
+const enter=()=>{if(history.state?.order)return;history.scrollRestoration='manual';history.pushState({order:true},'')},
  leave=()=>{if(history.state?.order)history.back()};
 addEventListener('popstate',()=>{if(!history.state?.order&&d.open)shut()})
-function open(p,b){ok.hidden=true;f.hidden=false;document.getElementById('oe').textContent='';
+function open(p){ok.hidden=true;f.hidden=false;document.getElementById('oe').textContent='';
  if(p in PR)$('plan').value=p;pick(false);
- sync();rise(b);fit()}
+ sync();rise();fit()}
 /* an order that went on to PayPal is remembered in this tab, so a reload or a closed box doesn't lose it */
 const keep=o=>{try{o?sessionStorage.setItem('order',JSON.stringify(o)):sessionStorage.removeItem('order')}catch(e){}},kept=()=>{try{return JSON.parse(sessionStorage.getItem('order'))}catch(e){return null}};
-function resume(o,b){o.shut=false;keep(o);f.hidden=true;ok.hidden=false;rise(b);done(o)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();const l=document.getElementById('links');l&&l.classList.remove('open');const o=kept();o?resume(o,b):open(b.dataset.order,b)}
+function resume(o){o.shut=false;keep(o);f.hidden=true;ok.hidden=false;rise();done(o)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-order]');if(b){e.preventDefault();shutMenu();const o=kept();o?resume(o):open(b.dataset.order)}
  if(e.target.closest('#ord [data-close]'))shut()});
 function shut(){if(d.classList.contains('out'))return;d.classList.add('out');const o=kept();if(o)keep({...o,shut:true});going=setTimeout(()=>d.close(),rmo?190:240)}
-d.addEventListener('click',e=>{if(e.target===d)shut()});
 /* phones like to drag the website behind, so a finger moves nothing here unless there is more to see or the keyboard is up */
 let full=false;const board=()=>window.visualViewport&&visualViewport.height<innerHeight-90;
 d.addEventListener('touchmove',e=>{if(full&&!board()&&e.touches.length===1&&e.cancelable)e.preventDefault()},{passive:false});
