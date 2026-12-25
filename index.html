@@ -274,6 +274,58 @@ html:has(#ord[open]){overflow:hidden}
 @media (min-width:601px) and (max-height:600px){#ord .yn{font-size:.72rem;margin:-4px 0 4px}.pk label{min-height:36px;padding-top:6px;padding-bottom:6px}.pk label:has(:checked)::after{top:8px}#ord .oh{min-height:60px;margin-bottom:0}}
 /* with motion turned off on the device, the box only fades */
 @media (prefers-reduced-motion:reduce){#ord[open]{animation:dim .7s ease-in-out}#ord.out{animation:dimout .3s ease-in forwards}#ord.in #of>:not(.oh),#ok>:not(.oh):not(.prog){animation:none}}
+/* phone layout: picture, offer, choice, one main button and key facts in the first screen, then proof */
+.buy,.ph,.phead{display:none}
+@media (max-width:860px){
+main{display:flex;flex-direction:column}
+main>*{margin:0 8px 8px!important}
+#top>.hero{order:0}#top>#work{order:1}#top>#svc{order:2}#top>.whys{order:3}#top>.how{order:4}#top>#about{order:5}#top>#team{order:6}#top>#faq{order:7}#top>.cta{order:8}
+.lgt{display:none}.ph{display:inline}
+.hero{min-height:0;justify-content:flex-end;padding:clamp(104px,19svh,176px) 0 0}
+.hero canvas{height:clamp(124px,23svh,206px);-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.hero .lab{padding:0 20px 8px;justify-content:flex-start}.hero .lab span:not(:last-child){display:none}.hero .lab span:last-child{display:inline}
+.hc{padding:0 20px 18px;max-width:560px;width:100%}
+.hero h1{font-size:clamp(1.55rem,8.5vw,3.2rem);margin-bottom:.28em}
+.hero .hc>p{font-size:1rem;line-height:1.45;margin-bottom:14px}
+.hc>.row{display:none}
+.buy{display:block}
+.hero .bp{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:#c6d2f3;font-size:.86rem;margin-bottom:10px}.bp b{font:600 2.1rem/1 Montserrat,sans-serif;color:#fff;letter-spacing:-.02em}
+.bo{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px;margin-bottom:12px}
+.bo button{min-height:44px;padding:0 6px;border-radius:999px;border:0;background:rgba(255,255,255,.1);color:#dbe5ff;font:500 .88rem Inter,sans-serif;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background-color .25s,color .25s}
+.bo button[aria-pressed=true]{background:#fff;color:#102456;font-weight:600}
+.bb{display:flex;gap:10px}.bb .btn:first-child{flex:1;justify-content:center;min-height:52px;font-size:1rem;font-weight:600}
+.bi{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;color:#fff}.bi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
+.bf{display:grid;grid-template-columns:repeat(4,1fr);margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.18);text-align:center}
+.bf div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.bf dd{margin:0;font:600 1.02rem/1.25 Montserrat,sans-serif;color:#fff}.bf dt{font-size:.75rem;line-height:1.3;color:#b9c8f0}
+.bs{animation:bs .35s ease-out}@keyframes bs{from{opacity:0;transform:translateY(6px)}}
+.pn:not(.hero){padding:36px 0}.w{padding:0 20px}
+h2{font-size:clamp(1.55rem,6.6vw,2.4rem);text-wrap:balance}
+.work{gap:18px}.work>div{display:contents}.work>div>.mono{order:0;margin-bottom:-12px}.work h2{order:1;margin:0!important}.work .win{order:2;box-shadow:0 18px 36px -14px rgba(16,36,86,.35)}.work>div>p{order:3;margin:0}.work .pts{order:4;margin:0;gap:10px;font-size:.95rem}.work>div>.btn{order:5;justify-self:start}
+.stage{padding:28px 0 12px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px;margin-bottom:4px}.phead h2{margin:0;color:#fff}.phead span{color:#c6d2f3;font-size:.85rem}
+.cw{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:22px 20px 26px;scrollbar-width:none;overscroll-behavior-x:contain}.cw::-webkit-scrollbar{display:none}
+.plan,.plan.rec{position:relative;inset:auto;flex:0 0 min(82%,340px);margin:0;scroll-snap-align:start;padding:22px;box-shadow:none;border-radius:20px}
+.plan.rec{box-shadow:0 0 0 5px rgba(156,196,255,.18)}
+.plan li{padding-top:7px;padding-bottom:7px}
+.why{margin-top:14px;gap:0}
+.wc,.wc:hover{display:grid;grid-template-columns:48px 1fr;gap:0 16px;background:none;border:0;border-radius:0;padding:18px 0;box-shadow:none;transform:none!important}
+.wc+.wc,.wc+.wc:hover{border-top:1px solid var(--line)}
+.wc .ic{grid-row:1/3;width:48px;height:48px;margin:0}
+.steps{grid-template-columns:1fr;margin-top:16px;gap:0}
+.steps li{display:grid;grid-template-columns:36px 1fr;gap:0 12px;background:none;border:0;border-radius:0;padding:13px 0}.steps li+li{border-top:1px solid var(--line)}
+.steps li::before{grid-row:1/3;margin:0}
+.vid{margin-top:22px}
+.ab{gap:0}.ab>div:last-child,.ablogo{display:none}.ab .l .mono{display:none}.ab .l p{max-width:none}
+.st{grid-template-columns:repeat(3,1fr);gap:0;margin-top:22px}.sc{background:none;border:0;border-radius:0;padding:0 8px;text-align:center}.sc+.sc{border-left:1px solid var(--line)}
+.sc b{font-size:1.7rem;font-weight:500}.sc b .cnt{font-weight:inherit}.sc>span{margin-top:4px;font-size:.8rem;line-height:1.3}.sc p{display:none}
+.team{gap:28px;margin-top:22px}
+.person{display:grid;grid-template-columns:72px 1fr;gap:0 16px;text-align:left;max-width:none;align-items:center}
+.person img{width:72px;height:72px;margin:0;grid-row:1/3;box-shadow:0 0 0 2px var(--blue)}.person h3{align-self:end;margin:0}.person .role{align-self:start;margin:2px 0 0}.person p:last-child{grid-column:1/-1;margin-top:12px}
+.ai{margin-top:28px;padding-top:24px}
+}
+@media (max-width:360px){.bo button{font-size:.8rem}.bf dd{font-size:.8rem}.bf dt{font-size:.68rem}}
+@media (prefers-reduced-motion:reduce){.bs{animation:none}.bo button{transition:none}}
 </style>
 </head>
 <body>
@@ -287,8 +339,14 @@ html:has(#ord[open]){overflow:hidden}
 <section class="pn hero dk"><canvas id="sky" aria-hidden="true"></canvas>
 <div class="lab mono"><span>The Interface Co.</span><span>Scroll down</span><span>Real estate landing pages</span></div>
 <div class="hc"><h1>Turn scrollers into showings.</h1>
-<p>We build fast, mobile-first landing pages for real estate agents and brokers, so every ad, post, and text sends buyers somewhere built to earn the inquiry.</p>
-<div class="row"><button class="btn lt" type="button" data-order>Order now</button><a class="btn gh" href="#svc">See pricing</a></div></div>
+<p><span class="ph">Landing pages for agents and brokers, built to earn the inquiry.</span><span class="lgt">We build fast, mobile-first landing pages for real estate agents and brokers, so every ad, post, and text sends buyers somewhere built to earn the inquiry.</span></p>
+<div class="row"><button class="btn lt" type="button" data-order>Order now</button><a class="btn gh" href="#svc">See pricing</a></div>
+<div class="buy" id="buy">
+<p class="bp" aria-live="polite"><b id="bpr">$499</b><span id="bpt">one-time, in USD</span></p>
+<div class="bo" role="group" aria-label="Choose a package"><button type="button" data-p="starter" aria-pressed="false">Starter</button><button type="button" data-p="standard" aria-pressed="true">Standard</button><button type="button" data-p="yearly" aria-pressed="false">Yearly Care</button></div>
+<div class="bb"><button class="btn lt" id="bgo" type="button" data-order="standard">Order Standard</button><a class="bi" href="https://www.instagram.com/theinterface.co/" target="_blank" rel="noopener" aria-label="Message us on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></svg></a></div>
+<dl class="bf" id="bfa"><div><dt>Listings</dt><dd>Up to 20</dd></div><div><dt>Of changes</dt><dd>2 rounds</dd></div><div><dt>In your name</dt><dd>Domain</dd></div><div><dt>Built in</dt><dd>Inquiries</dd></div></dl>
+</div></div>
 <span class="hint mono">Click anywhere to rebuild the skyline</span>
 </section>
 
@@ -305,6 +363,7 @@ html:has(#ord[open]){overflow:hidden}
 <div class="stage">
 <div class="ly l0"></div><div class="ly l1"></div><div class="ly l2"></div>
 <span class="sl a mono">[ Packages ]</span><span class="sl b mono">[ Keep scrolling ]</span>
+<div class="phead"><h2>Packages</h2><span>Swipe to compare</span></div>
 <div class="cw">
 <article class="plan on"><span class="mono" id="ix">01 — 03</span><h3>Starter</h3><div class="pr">$249 <small>one-time</small></div><ul><li>Up to 10 property listings</li><li>Call, text, and email buttons</li><li>Mobile-friendly website design</li><li>Personalized branding and license details</li><li>Domain setup in your name</li><li>One round of changes before launch</li></ul><button class="btn" type="button" data-order="starter">Order Starter</button></article>
 <article class="plan rec"><span class="rb mono">Recommended</span><span class="mono">02 — 03</span><h3>Standard</h3><div class="pr">$499 <small>one-time</small></div><ul><li>Up to 20 property listings</li><li>Agent biography section</li><li>Testimonials section</li><li>Inquiry form</li><li>Domain setup in your name</li><li>Two rounds of changes before launch</li></ul><button class="btn" type="button" data-order="standard">Order Standard</button></article>
@@ -313,7 +372,7 @@ html:has(#ord[open]){overflow:hidden}
 <p class="nt mono">Prices in USD · Starter and Standard don’t include edits after launch · Confirmed in writing before we start</p>
 </div></section>
 
-<section class="pn"><div class="w">
+<section class="pn whys"><div class="w">
 <span class="mono" style="color:var(--mute)">Why agents choose us</span>
 <h2 style="margin-top:12px">Your listing shouldn’t compete with a feed.</h2>
 <div class="why">
@@ -322,7 +381,7 @@ html:has(#ord[open]){overflow:hidden}
 <div class="wc"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></i><h3>Established from the first visit</h3><p>Your name, brokerage, license number, and branding in a clean layout tell buyers they’re dealing with a professional.</p></div>
 </div></div></section>
 
-<section class="pn"><div class="w">
+<section class="pn how"><div class="w">
 <span class="mono" style="color:var(--mute)">How it works</span>
 <h2 style="margin-top:12px">From your details to your domain.</h2>
 <ol class="steps"><li><b>Send your details</b>Logo, photos, listings, and contact info.</li><li><b>We build</b>Your page, made to your brand.</li><li><b>You review</b>We apply your changes.</li><li><b>Launch</b>Your page goes live on your domain.</li></ol>
@@ -408,7 +467,7 @@ function tw(x,z,w,h,s,d,q){const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(w,0);
 tw(-3.6,0,2.4,6.5,1.1,2.4);tw(-.4,0,2.3,10.5,-1.3,2.3);tw(-2,-2.2,1.9,5,-.9,1.9);tw(2.8,.4,2.6,4.2,1.2,2.4);
 const gr=new T.GridHelper(80,50,0x9cc4ff,0x9cc4ff);gr.material.transparent=true;gr.material.opacity=.2;sc.add(gr);
 let mx=0,my=0,by=6,on=true;
-function rs(){const w=hero.clientWidth,h=hero.clientHeight,mob=w<860;R.setSize(w,h,false);cam.aspect=w/h;by=mob?8:6;cam.position.set(0,by,mob?32:25);g.position.x=mob?0:(w>1200?7.5:6.5);g.scale.setScalar(mob?.85:1);cv.style.opacity=mob?.45:1;cam.updateProjectionMatrix()}
+function rs(){const mob=innerWidth<=860,w=hero.clientWidth,h=mob?cv.clientHeight:hero.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;by=mob?7:6;cam.position.set(0,by,mob?21:25);g.position.x=mob?4.5:(w>1200?7.5:6.5);g.scale.setScalar(mob?.85:1);cv.style.opacity=1;cam.updateProjectionMatrix()}
 const E=k=>1-Math.pow(1-k,3),B=k=>1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);
 const cp=[];for(let i=0;i<=96;i++){const a=i/96*6.2832;cp.push(new T.Vector3(Math.cos(a),.05,Math.sin(a)))}
 const rp=new T.LineLoop(new T.BufferGeometry().setFromPoints(cp),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0}));g.add(rp);
@@ -543,6 +602,17 @@ document.querySelectorAll('.plan,.sc,.wc,.steps li,.win').forEach(function(c){
   raf=requestAnimationFrame(function(){c.style.transform='perspective(900px) rotateX('+((.5-y)*max).toFixed(2)+'deg) rotateY('+((x-.5)*max).toFixed(2)+'deg) translateY(-4px)';c.style.setProperty('--gx',x*100+'%');c.style.setProperty('--gy',y*100+'%')})});
  c.addEventListener('pointerleave',function(){cancelAnimationFrame(raf);c.style.transition='transform .6s cubic-bezier(.2,.7,.2,1),'+base;c.style.transform=''});
 });})();
+</script>
+<script>
+/* phone first screen: picking a package changes the price, the button and the key facts */
+(function(){const P={starter:['Starter','$249','one-time, in USD',['Up to 10','Listings'],['1 round','Of changes'],['Domain','In your name'],['Call, text','And email']],
+standard:['Standard','$499','one-time, in USD',['Up to 20','Listings'],['2 rounds','Of changes'],['Domain','In your name'],['Inquiry','Form included']],
+yearly:['Yearly Care','$999','for one year, in USD',['Up to 2','Updates a month'],['Domain','Renewal managed'],['1 year','Of care'],['No auto','Renewal']]};
+const g=id=>document.getElementById(id),bs=[...document.querySelectorAll('#buy [data-p]')];
+function pick(k){const [n,pr,t,...f]=P[k];bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===k));g('bpr').textContent=pr;g('bpt').textContent=t;g('bgo').dataset.order=k;g('bgo').textContent='Order '+n;
+g('bfa').replaceChildren(...f.map(([v,l])=>{const d=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=l;b.textContent=v;d.append(a,b);return d}));
+g('bfa').classList.remove('bs');void g('bfa').offsetWidth;g('bfa').classList.add('bs')}
+bs.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.p)));pick('standard')})();
 </script>
 </body>
 </html>
